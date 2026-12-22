@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stüdyo — tfnsln</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+
+    body {
+      min-height: 100dvh;
+      background: #0d0d0c;
+      color: #ede8e0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .studio-top {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #151412;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+    }
+
+    .studio-brand a {
+      color: #ede8e0;
+      text-decoration: none;
+    }
+
+    .studio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #1e1c19;
+      color: #ede8e0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #2b2824; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-primary {
+      background: #d97757;
+      border-color: #d97757;
+      color: #121110;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: #e38667; }
+
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      flex: 1;
+    }
+
+    @media (min-width: 1000px) {
+      .studio-grid {
+        grid-template-columns: 540px 1fr;
+        height: calc(100dvh - 57px);
+      }
+    }
+
+    .studio-left {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .studio-tab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #9e978e;
+      cursor: pointer;
+    }
+
+    .studio-tab.is-active {
+      background: #ede8e0;
+      color: #121110;
+      border-color: #ede8e0;
+      font-weight: 500;
+    }
+
+    .ed-card {
+      background: #171614;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ed-card.is-off { opacity: 0.55; }
+
+    .ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ed-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #d97757;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .toggle-switch { position: relative; display: inline-flex; cursor: pointer; }
+    .toggle-switch input { display: none; }
+    .toggle-track {
+      width: 36px; height: 20px; background: #33302c; border-radius: 999px; position: relative;
+      transition: background-color 0.2s ease;
+    }
+    .toggle-track::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+      border-radius: 50%; background: #ede8e0; transition: transform 0.2s ease;
+    }
+    .toggle-switch input:checked + .toggle-track { background: #22c55e; }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(16px); }
+
+    .ed-field { display: flex; flex-direction: column; gap: 4px; }
+    .ed-field label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8c867e; }
+    .ed-field input {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: #100f0e; color: #ede8e0;
+      font-family: inherit; font-size: 13px;
+    }
+    .ed-field input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+    .ed-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .ed-quick-add {
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+      padding: 10px; border-radius: 10px;
+      background: rgba(217, 119, 87, 0.08);
+      border: 1px dashed rgba(217, 119, 87, 0.38);
+    }
+    .ed-quick-add input {
+      flex: 1; min-width: 140px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: #100f0e; color: #ede8e0;
+      font-family: inherit; font-size: 13px;
+    }
+
+    .ed-sub {
+      padding: 10px; border-radius: 8px; background: #11100f;
+      border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px;
+    }
+    .ed-compact-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ed-compact-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; cursor: pointer; }
+    .ed-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #1d1b19; flex-shrink: 0; }
+    .ed-thumb.is-circle { border-radius: 50%; }
+    .ed-compact-text { display: flex; flex-direction: column; min-width: 0; }
+    .ed-compact-name { font-size: 12.5px; font-weight: 500; color: #ede8e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ed-compact-sub { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8c867e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ed-sub-actions { display: flex; gap: 5px; }
+    .ed-sub-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px; }
+
+    .ed-upload { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .ed-upload input { flex: 1; min-width: 140px; }
+
+    .poster-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+    .poster-pick-btn { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 6px; overflow: hidden; background: #0d0d0c; padding: 0; cursor: pointer; aspect-ratio: 2 / 3; }
+    .poster-pick-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-pick-btn.is-square { aspect-ratio: 1 / 1; }
+
+    .candidate-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .candidate-row { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; background: #100f0e; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .candidate-poster { width: 34px; height: 50px; border-radius: 5px; object-fit: cover; background: #1a1816; flex-shrink: 0; }
+    .candidate-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .candidate-title { font-size: 12.5px; font-weight: 500; color: #ede8e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .candidate-sub { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8c867e; }
+
+    .theme-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Sağ Canlı Önizleme */
+    .studio-right {
+      background: #0a0a09; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden;
+    }
+    .preview-switcher { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: #171614; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .preview-viewport-wrap { flex: 1; width: 100%; min-height: 360px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .preview-frame { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; overflow: hidden; background: #121110; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); position: relative; }
+    .preview-frame.mode-mobile { width: 375px; height: 680px; max-height: 100%; border-radius: 32px; border: 6px solid #2b2926; }
+    .preview-frame.mode-desktop { width: 100%; height: 100%; min-height: 480px; }
+    .preview-frame.mode-mobile iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .preview-frame.mode-desktop iframe { width: 1220px; height: 760px; border: 0; display: block; transform-origin: top left; }
+
+    /* Yayınla / Link Banner & Modal */
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35);
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .status-banner a { color: #86efac; text-decoration: none; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(8, 8, 7, 0.84);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; background: #171614;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;
+      padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-title { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.7rem; font-weight: 400; line-height: 1.1; }
+    .modal-sub { font-size: 13px; color: #b5afa6; }
+    .modal-msg { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #d97757; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <header class="studio-top">
+    <div class="studio-brand">
+      <span class="studio-dot" aria-hidden="true"></span>
+      <a href="/"><strong>tfnsln</strong> · Stüdyo</a>
+      <span id="auth-pill" style="color:#8c867e;">Misafir</span>
+    </div>
+    <div class="studio-actions">
+      <button id="btn-export-json" type="button" class="btn">Yedek İndir</button>
+      <button id="btn-import-json" type="button" class="btn">Yedek Yükle</button>
+      <input id="input-import-json" type="file" accept="application/json,.json" style="display:none" />
+      <button id="btn-auth-toggle" type="button" class="btn">Giriş Yap</button>
+      <button id="btn-publish" type="button" class="btn btn-primary">Yayınla ve Linki Al</button>
+    </div>
+  </header>
+
+  <div class="studio-grid">
+    <div class="studio-left">
+      <div id="live-link-banner" class="status-banner" style="display:none;"></div>
+      <div class="studio-tabs">
+        <button type="button" class="studio-tab is-active" data-tab="profile">1. Profil &amp; Linkler</button>
+        <button type="button" class="studio-tab" data-tab="movies">2. Filmler</button>
+        <button type="button" class="studio-tab" data-tab="music">3. Müzik &amp; Sanatçılar</button>
+        <button type="button" class="studio-tab" data-tab="theme">4. Tema &amp; Pro</button>
+      </div>
+      <div id="studio-panel" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <aside class="studio-right">
+      <div class="preview-switcher">
+        <button id="prev-desktop" type="button" class="btn btn-sm btn-primary">Masaüstü Görünümü</button>
+        <button id="prev-mobile" type="button" class="btn btn-sm">Telefon Görünümü</button>
+      </div>
+      <div class="preview-viewport-wrap">
+        <div id="preview-frame-box" class="preview-frame mode-desktop">
+          <iframe id="preview-iframe" title="Canlı Önizleme"></iframe>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Giriş / Kayıt Modalı -->
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="ed-head">
+        <h2 class="modal-title">Vitrinini Yayınla</h2>
+        <button id="btn-auth-close" type="button" class="btn btn-sm">Kapat</button>
+      </div>
+      <p class="modal-sub">
+        Kısa linkini (`tfnsln.tr/kullanici`) almak ve ileride istediğin zaman güncellemek için giriş yap.
+      </p>
+      <div class="ed-field">
+        <label>E-posta</label>
+        <input id="auth-email" type="email" placeholder="sen@ornek.com" />
+      </div>
+      <div class="ed-field">
+        <label>Şifre (en az 6 karakter)</label>
+        <input id="auth-pass" type="password" placeholder="••••••" />
+      </div>
+      <div id="auth-msg" class="modal-msg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-signin" type="button" class="btn btn-primary" style="flex:1;justify-content:center;">Giriş Yap</button>
+        <button id="btn-signup" type="button" class="btn" style="flex:1;justify-content:center;">Kayıt Ol</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/viewer.js"></script>
+  <script>
+    const DRAFT_KEY = "tfnsln_studio_draft_v1";
+    let PROFILE_DATA = JSON.parse(JSON.stringify(window.DEFAULT_PROFILE_DATA));
+    let claimedUsername = "";
+    let isProUser = false;
+    let currentUser = null;
+    let sbClient = null;
+
+    let studioTab = "profile";
+    let expandedItemKey = null;
+    let previewMode = "desktop";
+    let previewInitialized = false;
+    let previewTimer = null;
+
+    function getShortLink(username) {
+      const domain = window.TFNSLN_CONFIG?.PUBLIC_DOMAIN || window.location.host;
+      return `${domain}/${username}`;
+    }
+
+    function updateLiveLinkBanner() {
+      const banner = document.getElementById("live-link-banner");
+      if (!claimedUsername || !currentUser) {
+        banner.style.display = "none";
+        return;
+      }
+      const shortText = getShortLink(claimedUsername);
+      const href = `/viewer.html?u=${encodeURIComponent(claimedUsername)}`;
+      banner.style.display = "flex";
+      banner.innerHTML = "";
+      const left = document.createElement("span");
+      left.innerHTML = `Yayında: <a href="${href}" target="_blank">${shortText} ↗</a>`;
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-sm";
+      copyBtn.textContent = "Linki Kopyala";
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(`https://${shortText}`);
+          copyBtn.textContent = "Kopyalandı ✓";
+          setTimeout(() => (copyBtn.textContent = "Linki Kopyala"), 1500);
+        } catch {}
+      };
+      banner.append(left, copyBtn);
+    }
+
+    function buildPreviewDoc() {
+      const serializedData = JSON.stringify(PROFILE_DATA).replace(/<\//g, "<\\/");
+      return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/viewer.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <main id="showcase-root" class="showcase-root"></main>
+  <div id="portrait-lightbox" class="lightbox" aria-hidden="true"><img id="lightbox-img" src="" alt="Portre" /></div>
+  <script src="/config.js"><\/script>
+  <script src="/viewer.js"><\/script>
+  <script>
+    let DATA = ${serializedData};
+    let IS_PRO = ${JSON.stringify(isProUser)};
+    const STATE = { mobileTab: "ben" };
+    const root = document.getElementById("showcase-root");
+    document.getElementById("portrait-lightbox").addEventListener("click", (e) => e.currentTarget.classList.remove("is-open"));
+    window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, state: STATE });
+    window.setupMobileSwipe(root, () => DATA, { isPro: IS_PRO, state: STATE });
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || !e.data || e.data.type !== "SYNC_DATA") return;
+      DATA = e.data.payload;
+      IS_PRO = !!e.data.isPro;
+      window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, state: STATE });
+    });
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function fitDesktopPreview() {
+      const box = document.getElementById("preview-frame-box");
+      const iframe = document.getElementById("preview-iframe");
+      if (!box || !iframe) return;
+      if (previewMode !== "desktop") {
+        iframe.style.transform = "";
+        box.style.width = "";
+        box.style.height = "";
+        return;
+      }
+      const wrap = box.parentElement;
+      if (!wrap) return;
+      const scale = Math.min(wrap.clientWidth / 1220, wrap.clientHeight / 760, 1);
+      box.style.width = `${Math.floor(1220 * scale)}px`;
+      box.style.height = `${Math.floor(760 * scale)}px`;
+      iframe.style.transform = `scale(${scale})`;
+    }
+
+    function updateLivePreview(immediate = false) {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(PROFILE_DATA)); } catch {}
+      const run = () => {
+        const iframe = document.getElementById("preview-iframe");
+        if (!previewInitialized || !iframe.contentWindow) {
+          previewInitialized = true;
+          iframe.srcdoc = buildPreviewDoc();
+        } else {
+          iframe.contentWindow.postMessage(
+            { type: "SYNC_DATA", payload: JSON.parse(JSON.stringify(PROFILE_DATA)), isPro: isProUser },
+            "*"
+          );
+        }
+        requestAnimationFrame(fitDesktopPreview);
+      };
+      clearTimeout(previewTimer);
+      if (immediate) run();
+      else previewTimer = setTimeout(run, 100);
+    }
+
+    function compressImageFile(file, maxSize = 720, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => resolve({ blob, dataUrl: canvas.toDataURL("image/jpeg", quality) }), "image/jpeg", quality);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImageToStorageOrDataUrl(file) {
+      const { blob, dataUrl } = await compressImageFile(file);
+      if (sbClient && currentUser && blob) {
+        try {
+          const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+          const { error } = await sbClient.storage.from("media").upload(path, blob, {
+            contentType: "image/jpeg",
+            upsert: false
+          });
+          if (!error) {
+            const { data } = sbClient.storage.from("media").getPublicUrl(path);
+            if (data?.publicUrl) return data.publicUrl;
+          }
+        } catch {}
+      }
+      return dataUrl;
+    }
+
+    // JSONP + CORS-safe Medya/Film Arama
+    let _jsonpSeq = 0;
+    function jsonP(url, timeoutMs = 5000) {
+      return new Promise((resolve) => {
+        const cbName = `vitrinJsonp${++_jsonpSeq}`;
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch { window[cbName] = undefined; }
+          script.remove();
+        };
+        const timer = setTimeout(() => { cleanup(); resolve(null); }, timeoutMs);
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); resolve(null); };
+        script.src = `${url}${url.includes("?") ? "&" : "?"}callback=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchSafeJson(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        return res.ok ? await res.json() : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function autoLookupMedia(term, entity, sizeStr, country = "tr") {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=${entity}&limit=1`;
+      const data = await jsonP(url);
+      const hit = data?.results?.[0];
+      if (!hit) return null;
+      return {
+        title: hit.trackName || hit.collectionName || "",
+        artwork: hit.artworkUrl100 ? hit.artworkUrl100.replace("100x100bb", sizeStr) : "",
+        year: hit.releaseDate ? String(hit.releaseDate).slice(0, 4) : ""
+      };
+    }
+
+    async function searchItunesMovies(term, country = "tr", limit = 6) {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=movie&limit=${limit}`;
+      const data = await jsonP(url);
+      return (data?.results || [])
+        .filter((hit) => hit.kind === "feature-movie" && hit.trackName)
+        .map((hit) => ({
+          title: hit.trackName,
+          year: hit.releaseDate ? String(hit.releaseDate).slice(0, 4) : "",
+          posterUrl: hit.artworkUrl100 ? hit.artworkUrl100.replace("100x100bb", "600x900bb") : "",
+          source: "Apple TV",
+          score: 10
+        }));
+    }
+
+    async function searchMovieCandidates(rawQuery) {
+      const yearMatch = rawQuery.match(/\b(19\d{2}|20\d{2})\b/);
+      const requestedYear = yearMatch ? yearMatch[1] : "";
+      const clean = rawQuery.replace(/\b(19\d{2}|20\d{2})\b/g, "").replace(/\s+/g, " ").trim() || rawQuery.trim();
+      const mediaRegex = /\b(film|filmi|filmidir|sinema|movie|motion picture|dizi|dizisi|television|tv series|miniseries|animasyon|anime|korku|gerilim|komedi|dram|bilim kurgu|horror|thriller|drama|action|sci-fi)\b/i;
+      const FILM_QIDS = new Set(["Q11424", "Q5398426", "Q202866", "Q24856", "Q506240", "Q1259759", "Q1107", "Q63952888", "Q21191270", "Q17517379"]);
+
+      const searchImdbSuggest = async (term) => {
+        const normalized = term.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        if (!normalized) return [];
+        const firstChar = (normalized[0] || "a").replace(/[^a-z0-9]/, "x");
+        const slug = normalized.replace(/\s+/g, "_");
+        const data = await fetchSafeJson(`https://v3.sg.media-imdb.com/suggestion/${firstChar}/${encodeURIComponent(slug)}.json`);
+        return (data?.d || [])
+          .filter((x) => x.l && ["movie", "tvSeries", "tvMiniSeries", "tvMovie", "video"].includes(x.qid))
+          .slice(0, 6)
+          .map((x) => ({
+            title: x.l,
+            year: x.y ? String(x.y) : "",
+            posterUrl: x.i?.imageUrl ? x.i.imageUrl.replace(/\._V1_.*\.(jpg|png)$/i, "._V1_QL80_UX500_.$1") : "",
+            source: x.qid === "tvSeries" || x.qid === "tvMiniSeries" ? "IMDb Dizi" : "IMDb",
+            score: 14
+          }));
+      };
+
+      const searchStrictWikipedia = async (lang, term, exactTitle = false) => {
+        const qp = exactTitle ? `titles=${encodeURIComponent(term)}` : `generator=search&gsrsearch=${encodeURIComponent(term)}&gsrlimit=6`;
+        const data = await jsonP(`https://${lang}.wikipedia.org/w/api.php?action=query&${qp}&prop=pageimages|description|extracts|pageprops&exintro=1&explaintext=1&exsentences=2&exlimit=max&pilimit=max&ppprop=wikibase_item&pilicense=any&pithumbsize=600&format=json`);
+        const results = [];
+        for (const p of Object.values(data?.query?.pages || {})) {
+          if (p.missing !== undefined) continue;
+          const desc = p.description || "";
+          const intro = p.extract || "";
+          if (!exactTitle && !mediaRegex.test(`${desc} ${intro}`) && !/\((film|.*film|dizi|TV series)\)/i.test(p.title)) continue;
+          const cleanTitle = p.title.replace(/\s*\([^)]*\)\s*$/, "").trim();
+          const yr = (p.title.match(/\b(19\d{2}|20\d{2})\b/) || desc.match(/\b(19\d{2}|20\d{2})\b/) || intro.match(/\b(19\d{2}|20\d{2})\b/) || [])[1] || "";
+          results.push({ title: cleanTitle, year: yr, posterUrl: p.thumbnail?.source || "", qid: p.pageprops?.wikibase_item || "", source: "Wikipedia", score: 7 });
+        }
+        return results;
+      };
+
+      const searchTvmaze = async () => {
+        const data = await fetchSafeJson(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(clean)}`);
+        return (data || []).slice(0, 4).map((x) => {
+          const s = x.show || {};
+          return { title: s.name || "", year: s.premiered ? String(s.premiered).slice(0, 4) : "", posterUrl: s.image?.original || s.image?.medium || "", source: "Dizi", score: 9 };
+        }).filter((x) => x.title);
+      };
+
+      const enrichByWikidataIds = async (extraQids = []) => {
+        const idSet = new Set(extraQids.filter(Boolean));
+        const terms = requestedYear ? [`${clean} ${requestedYear}`, clean] : [clean];
+        const calls = [];
+        for (const t of terms) {
+          calls.push(
+            jsonP(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(t)}&language=tr&uselang=tr&limit=5&format=json`),
+            jsonP(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(t)}&language=en&uselang=tr&limit=5&format=json`)
+          );
+        }
+        (await Promise.all(calls)).forEach((sr) => (sr?.search || []).forEach((x) => x.id && idSet.add(x.id)));
+        const ids = Array.from(idSet).slice(0, 10);
+        if (!ids.length) return [];
+
+        const eData = await jsonP(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join("|")}&props=labels|descriptions|claims|sitelinks&languages=tr|en&format=json`);
+        const entities = Object.values(eData?.entities || {}).filter((ent) => {
+          const p31 = (ent.claims?.P31 || []).map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+          return p31.some((id) => FILM_QIDS.has(id)) || mediaRegex.test(ent.descriptions?.tr?.value || "") || mediaRegex.test(ent.descriptions?.en?.value || "");
+        });
+
+        return (await Promise.all(entities.slice(0, 5).map(async (ent) => {
+          const trTitle = ent.labels?.tr?.value || "";
+          const enTitle = ent.labels?.en?.value || "";
+          const pubTime = ent.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time || ent.claims?.P580?.[0]?.mainsnak?.datavalue?.value?.time || "";
+          const year = (pubTime.match(/\b(19\d{2}|20\d{2})\b/) || [])[1] || "";
+          let posterUrl = "";
+          if (enTitle) {
+            const [itM, imM] = await Promise.all([searchItunesMovies(enTitle, "us", 3), searchImdbSuggest(enTitle)]);
+            posterUrl = (year ? imM.find((m) => m.year === year && m.posterUrl) : imM.find((m) => m.posterUrl))?.posterUrl
+              || (year ? itM.find((m) => m.year === year && m.posterUrl) : itM.find((m) => m.posterUrl))?.posterUrl || "";
+          }
+          if (!posterUrl && ent.sitelinks?.enwiki?.title) posterUrl = (await searchStrictWikipedia("en", ent.sitelinks.enwiki.title, true))[0]?.posterUrl || "";
+          if (!posterUrl && ent.sitelinks?.trwiki?.title) posterUrl = (await searchStrictWikipedia("tr", ent.sitelinks.trwiki.title, true))[0]?.posterUrl || "";
+          const displayTitle = trTitle || enTitle;
+          if (!displayTitle) return null;
+          return { title: displayTitle, year, posterUrl, source: enTitle && trTitle && trTitle !== enTitle ? enTitle : "Sinema Arşivi", score: 13 };
+        }))).filter(Boolean);
+      };
+
+      const wikiQ = requestedYear ? `${clean} ${requestedYear} film` : `${clean} film`;
+      const [imdbList, itTr, itUs, tvList, wkTr, wkEn] = await Promise.all([
+        searchImdbSuggest(clean),
+        searchItunesMovies(clean, "tr", 5),
+        searchItunesMovies(clean, "us", 5),
+        searchTvmaze(),
+        searchStrictWikipedia("tr", wikiQ, false),
+        searchStrictWikipedia("en", wikiQ, false)
+      ]);
+      const wdList = await enrichByWikidataIds([...wkTr, ...wkEn].map((w) => w.qid));
+      const combined = [...imdbList, ...wdList, ...itTr, ...itUs, ...tvList, ...wkTr, ...wkEn];
+      const seen = new Map();
+      const lowerClean = clean.toLowerCase();
+
+      for (const item of combined) {
+        if (!item.title) continue;
+        const key = `${item.title.toLowerCase()}|${item.year || ""}`;
+        let pts = item.score + (item.posterUrl ? 8 : 0);
+        if (requestedYear && item.year === requestedYear) pts += 28;
+        if (requestedYear && item.year && item.year !== requestedYear) pts -= 8;
+        if (item.title.toLowerCase() === lowerClean) pts += 12;
+        else if (item.title.toLowerCase().includes(lowerClean)) pts += 5;
+        const prev = seen.get(key);
+        if (!prev || pts > prev.pts) seen.set(key, { ...item, pts });
+      }
+      return Array.from(seen.values()).sort((a, b) => b.pts - a.pts).slice(0, 6);
+    }
+
+    function moveArrayItem(arr, idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderStudioPanel();
+      updateLivePreview(true);
+    }
+
+    function makeInput(labelText, value, onInput, type = "text", placeholder = "") {
+      const wrap = document.createElement("div");
+      wrap.className = "ed-field";
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      const input = document.createElement("input");
+      input.type = type;
+      input.value = value || "";
+      if (placeholder) input.placeholder = placeholder;
+      input.addEventListener("input", (e) => {
+        onInput(e.target.value);
+        updateLivePreview(false);
+      });
+      wrap.append(label, input);
+      return wrap;
+    }
+
+    function makeImageInput(labelText, value, onChange, searchConfig = null) {
+      const wrap = document.createElement("div");
+      wrap.className = "ed-field";
+      const label = document.createElement("label");
+      label.textContent = labelText;
+
+      const row = document.createElement("div");
+      row.className = "ed-upload";
+
+      const urlInput = document.createElement("input");
+      urlInput.type = "text";
+      urlInput.placeholder = "URL yapıştır, dosya seç veya Ctrl+V ile resim yapıştır";
+      urlInput.value = value || "";
+      urlInput.addEventListener("input", (e) => {
+        onChange(e.target.value);
+        updateLivePreview(false);
+      });
+      urlInput.addEventListener("paste", async (e) => {
+        for (const item of e.clipboardData?.items || []) {
+          if (item.type && item.type.startsWith("image/")) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (!file) return;
+            const res = await uploadImageToStorageOrDataUrl(file);
+            urlInput.value = res;
+            onChange(res);
+            updateLivePreview(true);
+            return;
+          }
+        }
+      });
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm";
+      btn.textContent = "Dosya Seç";
+      btn.onclick = () => fileInput.click();
+
+      fileInput.onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        btn.textContent = "Yükleniyor...";
+        try {
+          const res = await uploadImageToStorageOrDataUrl(file);
+          urlInput.value = res;
+          onChange(res);
+          updateLivePreview(true);
+        } finally {
+          btn.textContent = "Dosya Seç";
+        }
+      };
+
+      row.append(urlInput, btn, fileInput);
+      const pickerBox = document.createElement("div");
+
+      if (searchConfig) {
+        const searchBtn = document.createElement("button");
+        searchBtn.type = "button";
+        searchBtn.className = "btn btn-sm";
+        searchBtn.textContent = searchConfig.buttonText;
+        searchBtn.onclick = async () => {
+          const term = searchConfig.getTerm().trim();
+          if (!term) return;
+          searchBtn.textContent = "Aranıyor...";
+          pickerBox.innerHTML = "";
+          try {
+            if (searchConfig.entity === "movie") {
+              const cands = (await searchMovieCandidates(term)).filter((c) => c.posterUrl).slice(0, 4);
+              if (cands.length > 0) {
+                const grid = document.createElement("div");
+                grid.className = "poster-picker";
+                cands.forEach((c) => {
+                  const pb = document.createElement("button");
+                  pb.type = "button";
+                  pb.className = "poster-pick-btn";
+                  pb.innerHTML = `<img referrerpolicy="no-referrer" src="${c.posterUrl}" alt="" />`;
+                  pb.onclick = () => {
+                    urlInput.value = c.posterUrl;
+                    onChange(c.posterUrl);
+                    updateLivePreview(true);
+                    pickerBox.innerHTML = "";
+                  };
+                  grid.appendChild(pb);
+                });
+                pickerBox.appendChild(grid);
+              } else {
+                window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(term + " film afişi")}`, "_blank");
+              }
+            } else {
+              const data = await jsonP(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=tr&entity=${searchConfig.entity}&limit=4`);
+              const results = (data?.results || []).filter((r) => r.artworkUrl100);
+              if (results.length > 0) {
+                const grid = document.createElement("div");
+                grid.className = "poster-picker";
+                results.forEach((r) => {
+                  const hi = r.artworkUrl100.replace("100x100bb", searchConfig.sizeStr);
+                  const pb = document.createElement("button");
+                  pb.type = "button";
+                  pb.className = `poster-pick-btn ${searchConfig.square ? "is-square" : ""}`;
+                  pb.innerHTML = `<img referrerpolicy="no-referrer" src="${hi}" alt="" />`;
+                  pb.onclick = () => {
+                    urlInput.value = hi;
+                    onChange(hi);
+                    updateLivePreview(true);
+                    pickerBox.innerHTML = "";
+                  };
+                  grid.appendChild(pb);
+                });
+                pickerBox.appendChild(grid);
+              }
+            }
+          } finally {
+            searchBtn.textContent = searchConfig.buttonText;
+          }
+        };
+        row.appendChild(searchBtn);
+      }
+
+      wrap.append(label, row, pickerBox);
+      return wrap;
+    }
+
+    function makeToggle(checked, onChange) {
+      const lbl = document.createElement("label");
+      lbl.className = "toggle-switch";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!checked;
+      cb.onchange = () => {
+        onChange(cb.checked);
+        updateLivePreview(true);
+      };
+      const track = document.createElement("span");
+      track.className = "toggle-track";
+      lbl.append(cb, track);
+      return lbl;
+    }
+
+    function makeAccordionItem({ key, thumbUrl, isCircle, title, subtitle, arr, idx, renderBody }) {
+      const wrap = document.createElement("div");
+      wrap.className = "ed-sub";
+      const row = document.createElement("div");
+      row.className = "ed-compact-row";
+      const left = document.createElement("div");
+      left.className = "ed-compact-left";
+      left.onclick = () => {
+        expandedItemKey = expandedItemKey === key ? null : key;
+        renderStudioPanel();
+      };
+      if (thumbUrl !== undefined) {
+        const img = document.createElement("img");
+        img.className = `ed-thumb ${isCircle ? "is-circle" : ""}`;
+        img.referrerPolicy = "no-referrer";
+        img.src = window.safeUrl(thumbUrl, "") || window.createFallbackImage(title);
+        left.appendChild(img);
+      }
+      const txt = document.createElement("div");
+      txt.className = "ed-compact-text";
+      const n = document.createElement("span");
+      n.className = "ed-compact-name";
+      n.textContent = title || "(Başlıksız)";
+      const s = document.createElement("span");
+      s.className = "ed-compact-sub";
+      s.textContent = subtitle || "";
+      txt.append(n, s);
+      left.appendChild(txt);
+
+      const acts = document.createElement("div");
+      acts.className = "ed-sub-actions";
+      const up = document.createElement("button");
+      up.type = "button"; up.className = "btn btn-sm"; up.textContent = "↑";
+      up.onclick = () => moveArrayItem(arr, idx, -1);
+      const dn = document.createElement("button");
+      dn.type = "button"; dn.className = "btn btn-sm"; dn.textContent = "↓";
+      dn.onclick = () => moveArrayItem(arr, idx, 1);
+      const ed = document.createElement("button");
+      ed.type = "button"; ed.className = "btn btn-sm"; ed.textContent = expandedItemKey === key ? "Kapat" : "Düzenle";
+      ed.onclick = () => { expandedItemKey = expandedItemKey === key ? null : key; renderStudioPanel(); };
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-sm btn-danger"; del.textContent = "Sil";
+      del.onclick = () => { arr.splice(idx, 1); expandedItemKey = null; renderStudioPanel(); updateLivePreview(true); };
+
+      acts.append(up, dn, ed, del);
+      row.append(left, acts);
+      wrap.appendChild(row);
+      if (expandedItemKey === key) {
+        const body = document.createElement("div");
+        body.className = "ed-sub-body";
+        renderBody(body);
+        wrap.appendChild(body);
+      }
+      return wrap;
+    }
+
+    function renderStudioPanel() {
+      document.querySelectorAll(".studio-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.tab === studioTab));
+      const panel = document.getElementById("studio-panel");
+      panel.innerHTML = "";
+      const { profile, movies, music, artists } = PROFILE_DATA;
+
+      if (studioTab === "profile") {
+        // Kısa Link (Kullanıcı Adı) Kartı
+        const uCard = document.createElement("div");
+        uCard.className = "ed-card";
+        uCard.innerHTML = `<div class="ed-head"><span class="ed-title">Kısa Linkin</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${window.TFNSLN_CONFIG.PUBLIC_DOMAIN}/...</span></div>`;
+        const uField = makeInput("Kullanıcı Adın (sadece harf, rakam, - ve _)", claimedUsername, (v) => {
+          claimedUsername = v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        }, "text", "ornek: tufan");
+        uCard.appendChild(uField);
+        panel.appendChild(uCard);
+
+        const c1 = document.createElement("div");
+        c1.className = "ed-card";
+        c1.innerHTML = `<div class="ed-head"><span class="ed-title">Profil Bilgileri</span></div>`;
+        const row1 = document.createElement("div");
+        row1.className = "ed-row-2";
+        row1.append(
+          makeInput("Ad / Takma Ad", profile.name, (v) => { profile.name = v; PROFILE_DATA.pageTitle = v; }),
+          makeInput("Kullanıcı Adı (@)", profile.handle, (v) => (profile.handle = v))
+        );
+        c1.append(
+          row1,
+          makeInput("Kısa Bio", profile.bio, (v) => (profile.bio = v)),
+          makeInput("Güncel Ruh Hali", profile.moodNote, (v) => (profile.moodNote = v)),
+          makeInput("Etiketler (virgülle ayır)", (profile.tags || []).join(", "), (v) => (profile.tags = v.split(",").map((s) => s.trim()).filter(Boolean))),
+          makeImageInput("Portre Fotoğrafı", profile.avatarUrl, (v) => (profile.avatarUrl = v))
+        );
+        panel.appendChild(c1);
+
+        // Özel Linkler
+        const c2 = document.createElement("div");
+        c2.className = "ed-card";
+        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Linkler</span></div>`;
+        const qaL = document.createElement("div");
+        qaL.className = "ed-quick-add";
+        const qlT = document.createElement("input"); qlT.placeholder = "Link adı";
+        const qlU = document.createElement("input"); qlU.placeholder = "https://...";
+        const qlB = document.createElement("button"); qlB.type = "button"; qlB.className = "btn btn-sm btn-primary"; qlB.textContent = "+ Ekle";
+        qlB.onclick = () => {
+          if (!qlT.value.trim()) return;
+          profile.links.push({ label: qlT.value.trim(), url: qlU.value.trim() || "https://" });
+          renderStudioPanel(); updateLivePreview(true);
+        };
+        qaL.append(qlT, qlU, qlB);
+        c2.appendChild(qaL);
+        (profile.links || []).forEach((l, i) => {
+          c2.appendChild(makeAccordionItem({
+            key: `link-${i}`, title: l.label, subtitle: l.url, arr: profile.links, idx: i,
+            renderBody: (b) => {
+              const r = document.createElement("div"); r.className = "ed-row-2";
+              r.append(makeInput("Başlık", l.label, (v) => (l.label = v)), makeInput("URL", l.url, (v) => (l.url = v)));
+              b.appendChild(r);
+            }
+          }));
+        });
+        panel.appendChild(c2);
+
+        // Sosyal Medya
+        const c3 = document.createElement("div");
+        c3.className = "ed-card";
+        c3.innerHTML = `<div class="ed-head"><span class="ed-title">Sosyal Medya Çipleri</span></div>`;
+        const qaS = document.createElement("div");
+        qaS.className = "ed-quick-add";
+        const qsN = document.createElement("input"); qsN.placeholder = "Platform (Instagram)";
+        const qsU = document.createElement("input"); qsU.placeholder = "https://...";
+        const qsB = document.createElement("button"); qsB.type = "button"; qsB.className = "btn btn-sm btn-primary"; qsB.textContent = "+ Ekle";
+        qsB.onclick = () => {
+          if (!qsN.value.trim()) return;
+          profile.socials.push({ label: qsN.value.trim(), url: qsU.value.trim() || "https://" });
+          renderStudioPanel(); updateLivePreview(true);
+        };
+        qaS.append(qsN, qsU, qsB);
+        c3.appendChild(qaS);
+        (profile.socials || []).forEach((s, i) => {
+          c3.appendChild(makeAccordionItem({
+            key: `soc-${i}`, title: s.label, subtitle: s.url, arr: profile.socials, idx: i,
+            renderBody: (b) => {
+              const r = document.createElement("div"); r.className = "ed-row-2";
+              r.append(makeInput("Platform", s.label, (v) => (s.label = v)), makeInput("URL", s.url, (v) => (s.url = v)));
+              b.appendChild(r);
+            }
+          }));
+        });
+        panel.appendChild(c3);
+      } else if (studioTab === "movies") {
+        const cm = document.createElement("div");
+        cm.className = `ed-card ${movies.enabled ? "" : "is-off"}`;
+        const cmH = document.createElement("div"); cmH.className = "ed-head";
+        cmH.innerHTML = `<span class="ed-title">Favori Filmler &amp; Diziler</span>`;
+        cmH.appendChild(makeToggle(movies.enabled, (v) => { movies.enabled = v; cm.classList.toggle("is-off", !v); }));
+        cm.appendChild(cmH);
+
+        const qaM = document.createElement("div"); qaM.className = "ed-quick-add";
+        const qmI = document.createElement("input"); qmI.placeholder = "Film adı ve yılı yaz (ör. Otopsi 2016)...";
+        const qmB = document.createElement("button"); qmB.type = "button"; qmB.className = "btn btn-sm btn-primary"; qmB.textContent = "Ara";
+        const candBox = document.createElement("div"); candBox.className = "candidate-list";
+
+        const runSearch = async () => {
+          const q = qmI.value.trim();
+          if (!q) return;
+          qmB.textContent = "Aranıyor..."; qmB.disabled = true; candBox.innerHTML = "";
+          const cands = await searchMovieCandidates(q);
+          qmB.disabled = false; qmB.textContent = "Ara";
+          if (!cands.length) {
+            const empty = document.createElement("div"); empty.className = "candidate-row";
+            empty.innerHTML = `<div class="candidate-meta"><span class="candidate-title">Doğrulanmış sonuç bulunamadı</span><span class="candidate-sub">İngilizce adını veya yılını ekle ya da elle ekle.</span></div>`;
+            const mBtn = document.createElement("button"); mBtn.type = "button"; mBtn.className = "btn btn-sm"; mBtn.textContent = "Elle Ekle";
+            mBtn.onclick = () => {
+              const ym = q.match(/\b(19\d{2}|20\d{2})\b/);
+              const ct = q.replace(/\b(19\d{2}|20\d{2})\b/g, "").replace(/\s+/g, " ").trim() || q;
+              const ni = movies.items.length;
+              movies.items.push({ title: ct, year: ym ? ym[1] : "", posterUrl: "" });
+              expandedItemKey = `movie-${ni}`; renderStudioPanel(); updateLivePreview(true);
+            };
+            empty.appendChild(mBtn); candBox.appendChild(empty); return;
+          }
+          cands.forEach((c) => {
+            const row = document.createElement("div"); row.className = "candidate-row";
+            const img = document.createElement("img"); img.className = "candidate-poster"; img.referrerPolicy = "no-referrer";
+            img.src = window.safeUrl(c.posterUrl, "") || window.createFallbackImage(c.title);
+            const meta = document.createElement("div"); meta.className = "candidate-meta";
+            meta.innerHTML = `<span class="candidate-title"></span><span class="candidate-sub"></span>`;
+            meta.children[0].textContent = c.title;
+            meta.children[1].textContent = [c.year || "Yıl bilinmiyor", c.source].filter(Boolean).join(" · ");
+            const pb = document.createElement("button"); pb.type = "button"; pb.className = "btn btn-sm btn-primary"; pb.textContent = "+ Ekle";
+            pb.onclick = () => {
+              const ni = movies.items.length;
+              movies.items.push({ title: c.title, year: c.year || "", posterUrl: c.posterUrl || "" });
+              if (!c.posterUrl || !c.year) expandedItemKey = `movie-${ni}`;
+              renderStudioPanel(); updateLivePreview(true);
+            };
+            row.append(img, meta, pb); candBox.appendChild(row);
+          });
+        };
+        qmB.onclick = runSearch;
+        qmI.addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+        qaM.append(qmI, qmB);
+        cm.append(qaM, candBox);
+
+        movies.items.forEach((m, i) => {
+          cm.appendChild(makeAccordionItem({
+            key: `movie-${i}`, thumbUrl: m.posterUrl, title: m.title, subtitle: m.year, arr: movies.items, idx: i,
+            renderBody: (b) => {
+              const r = document.createElement("div"); r.className = "ed-row-2";
+              r.append(makeInput("Film / Dizi Adı", m.title, (v) => (m.title = v)), makeInput("Yıl", m.year, (v) => (m.year = v)));
+              b.append(r, makeImageInput("Afiş Görseli", m.posterUrl, (v) => (m.posterUrl = v), {
+                buttonText: "Afiş Bul", entity: "movie", sizeStr: "600x900bb", square: false, getTerm: () => `${m.title} ${m.year || ""}`.trim()
+              }));
+            }
+          }));
+        });
+        panel.appendChild(cm);
+      } else if (studioTab === "music") {
+        const cmu = document.createElement("div");
+        cmu.className = `ed-card ${music.enabled ? "" : "is-off"}`;
+        const cmuH = document.createElement("div"); cmuH.className = "ed-head";
+        cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (YT Music Listeleri)</span>`;
+        cmuH.appendChild(makeToggle(music.enabled, (v) => { music.enabled = v; cmu.classList.toggle("is-off", !v); }));
+        cmu.appendChild(cmuH);
+
+        const qaP = document.createElement("div"); qaP.className = "ed-quick-add";
+        const qpT = document.createElement("input"); qpT.placeholder = "Liste adı";
+        const qpU = document.createElement("input"); qpU.placeholder = "YT Music linki";
+        const qpB = document.createElement("button"); qpB.type = "button"; qpB.className = "btn btn-sm btn-primary"; qpB.textContent = "+ Ekle";
+        qpB.onclick = async () => {
+          const title = qpT.value.trim(); if (!title) return;
+          qpB.textContent = "...";
+          const info = await autoLookupMedia(title, "album", "400x400bb");
+          music.items.push({ title, meta: "YouTube Music · Çalma Listesi", coverUrl: info?.artwork || "", url: qpU.value.trim() || "https://music.youtube.com" });
+          qpB.textContent = "+ Ekle"; renderStudioPanel(); updateLivePreview(true);
+        };
+        qaP.append(qpT, qpU, qpB); cmu.appendChild(qaP);
+
+        (music.items || []).forEach((pl, i) => {
+          cmu.appendChild(makeAccordionItem({
+            key: `pl-${i}`, thumbUrl: pl.coverUrl, title: pl.title, subtitle: pl.meta || pl.url, arr: music.items, idx: i,
+            renderBody: (b) => {
+              const r = document.createElement("div"); r.className = "ed-row-2";
+              r.append(makeInput("Liste Adı", pl.title, (v) => (pl.title = v)), makeInput("Açıklama", pl.meta, (v) => (pl.meta = v)));
+              b.append(r, makeInput("YT Music Linki", pl.url, (v) => (pl.url = v)), makeImageInput("Kapak", pl.coverUrl, (v) => (pl.coverUrl = v), {
+                buttonText: "Kapak Bul", entity: "album", sizeStr: "400x400bb", square: true, getTerm: () => pl.title
+              }));
+            }
+          }));
+        });
+        panel.appendChild(cmu);
+
+        const ca = document.createElement("div");
+        ca.className = `ed-card ${artists.enabled ? "" : "is-off"}`;
+        const caH = document.createElement("div"); caH.className = "ed-head";
+        caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar (YT Music)</span>`;
+        caH.appendChild(makeToggle(artists.enabled, (v) => { artists.enabled = v; ca.classList.toggle("is-off", !v); }));
+        ca.appendChild(caH);
+
+        const qaA = document.createElement("div"); qaA.className = "ed-quick-add";
+        const qarN = document.createElement("input"); qarN.placeholder = "Sanatçı (ör. Duman)";
+        const qarT = document.createElement("input"); qarT.placeholder = "Şarkı (opsiyonel)";
+        const qarB = document.createElement("button"); qarB.type = "button"; qarB.className = "btn btn-sm btn-primary"; qarB.textContent = "+ Ekle";
+        const addArt = async () => {
+          const name = qarN.value.trim(); if (!name) return;
+          const track = qarT.value.trim();
+          qarB.textContent = "..."; qarB.disabled = true;
+          const info = await autoLookupMedia(`${name} ${track}`.trim(), "musicTrack", "400x400bb");
+          artists.items.push({ name, track, avatarUrl: info?.artwork || "", ytMusicUrl: "" });
+          qarB.disabled = false; qarB.textContent = "+ Ekle";
+          renderStudioPanel(); updateLivePreview(true);
+        };
+        qarB.onclick = addArt;
+        qarN.addEventListener("keydown", (e) => { if (e.key === "Enter") addArt(); });
+        qaA.append(qarN, qarT, qarB); ca.appendChild(qaA);
+
+        artists.items.forEach((a, i) => {
+          ca.appendChild(makeAccordionItem({
+            key: `art-${i}`, thumbUrl: a.avatarUrl, isCircle: true, title: a.name, subtitle: a.track || "YT Music", arr: artists.items, idx: i,
+            renderBody: (b) => {
+              const r = document.createElement("div"); r.className = "ed-row-2";
+              r.append(makeInput("Sanatçı", a.name, (v) => (a.name = v)), makeInput("Şarkı", a.track, (v) => (a.track = v)));
+              b.append(r, makeInput("Özel YT Music Linki", a.ytMusicUrl, (v) => (a.ytMusicUrl = v)), makeImageInput("Fotoğraf", a.avatarUrl, (v) => (a.avatarUrl = v), {
+                buttonText: "Kapak Bul", entity: "musicTrack", sizeStr: "400x400bb", square: true, getTerm: () => `${a.name} ${a.track || ""}`.trim()
+              }));
+            }
+          }));
+        });
+        panel.appendChild(ca);
+      } else if (studioTab === "theme") {
+        const c1 = document.createElement("div"); c1.className = "ed-card";
+        c1.innerHTML = `<div class="ed-head"><span class="ed-title">Hazır Temalar</span></div>`;
+        const presets = document.createElement("div"); presets.className = "theme-presets";
+        [
+          { name: "Analog Koyu", bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757" },
+          { name: "Monokrom", bg: "#0E0E0E", surface: "#171717", text: "#F2F2F2", accent: "#A3A3A3" },
+          { name: "Sıcak Kağıt", bg: "#F4EFE6", surface: "#E8E0D1", text: "#1E1B18", accent: "#C85A32" },
+          { name: "Gece Sineması", bg: "#0D1117", surface: "#161B22", text: "#E6EDF3", accent: "#7C9CBF" }
+        ].forEach((p) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "preset-btn";
+          b.style.background = p.bg; b.style.color = p.text;
+          b.innerHTML = `<span>${p.name}</span><span style="color:${p.accent}">●</span>`;
+          b.onclick = () => {
+            Object.assign(PROFILE_DATA.theme, { bg: p.bg, surface: p.surface, text: p.text, accent: p.accent });
+            renderStudioPanel(); updateLivePreview(true);
+          };
+          presets.appendChild(b);
+        });
+        c1.appendChild(presets); panel.appendChild(c1);
+
+        const c2 = document.createElement("div"); c2.className = "ed-card";
+        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span></div>`;
+        const r = document.createElement("div"); r.className = "ed-row-2";
+        r.append(
+          makeInput("Arka Plan", PROFILE_DATA.theme.bg, (v) => (PROFILE_DATA.theme.bg = v), "color"),
+          makeInput("Kart Zemini", PROFILE_DATA.theme.surface, (v) => (PROFILE_DATA.theme.surface = v), "color"),
+          makeInput("Ana Metin", PROFILE_DATA.theme.text, (v) => (PROFILE_DATA.theme.text = v), "color"),
+          makeInput("Vurgu", PROFILE_DATA.theme.accent, (v) => (PROFILE_DATA.theme.accent = v), "color")
+        );
+        const fGrid = document.createElement("div"); fGrid.className = "theme-presets";
+        Object.entries(window.FONT_PRESETS).forEach(([k, f]) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm";
+          if ((PROFILE_DATA.theme.fontPreset || "editorial") === k) b.classList.add("btn-primary");
+          b.style.fontFamily = f.display; b.textContent = f.label;
+          b.onclick = () => { PROFILE_DATA.theme.fontPreset = k; renderStudioPanel(); updateLivePreview(true); };
+          fGrid.appendChild(b);
+        });
+        c2.append(r, fGrid); panel.appendChild(c2);
+
+        const proCard = document.createElement("div"); proCard.className = "ed-card";
+        proCard.innerHTML = `<div class="ed-head"><span class="ed-title">Plan Durumu</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isProUser ? "#22c55e" : "#8c867e"};">${isProUser ? "PRO AKTİF" : "ÜCRETSİZ"}</span></div>
+          <p style="font-size:12.5px;color:#b5afa6;">${isProUser ? "Pro aktif: Sayfanın altındaki tfnsln imzası gizlendi." : "Ücretsiz planda vitrinin altında ince tfnsln imzası görünür. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile imzayı kaldırabilirsin."}</p>`;
+        if (!isProUser) {
+          const proBtn = document.createElement("a");
+          proBtn.className = "btn btn-sm btn-primary";
+          proBtn.style.alignSelf = "flex-start";
+          proBtn.href = window.TFNSLN_CONFIG.PRO_CONTACT_URL;
+          proBtn.target = "_blank";
+          proBtn.textContent = "Pro'ya Geç (İletişim ↗)";
+          proCard.appendChild(proBtn);
+        }
+        panel.appendChild(proCard);
+      }
+    }
+
+    async function loadUserProfileFromSupabase() {
+      if (!sbClient || !currentUser) return;
+      const { data } = await sbClient
+        .from("profiles")
+        .select("username, profile_data, is_pro")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (data) {
+        claimedUsername = data.username || claimedUsername;
+        isProUser = !!data.is_pro;
+        if (data.profile_data) PROFILE_DATA = data.profile_data;
+      }
+      updateLiveLinkBanner();
+      renderStudioPanel();
+      updateLivePreview(true);
+    }
+
+    async function publishToSupabase() {
+      if (!window.isSupabaseConfigured()) {
+        alert("Supabase anahtarları henüz config.js dosyasına eklenmemiş. Şimdilik düzenlemelerin tarayıcıda taslak olarak saklanıyor.");
+        return;
+      }
+      if (!currentUser) {
+        document.getElementById("auth-modal").classList.add("is-open");
+        return;
+      }
+
+      const cleanUser = claimedUsername.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (cleanUser.length < 3 || window.RESERVED_USERNAMES.has(cleanUser)) {
+        studioTab = "profile";
+        renderStudioPanel();
+        alert("Lütfen en az 3 karakterli, geçerli bir kullanıcı adı seç (harf, rakam, - veya _).");
+        return;
+      }
+
+      const pubBtn = document.getElementById("btn-publish");
+      pubBtn.textContent = "Yayınlanıyor...";
+      pubBtn.disabled = true;
+
+      try {
+        const { error } = await sbClient.from("profiles").upsert({
+          id: currentUser.id,
+          username: cleanUser,
+          profile_data: PROFILE_DATA,
+          updated_at: new Date().toISOString()
+        });
+
+        if (error) {
+          if (error.code === "23505") {
+            alert(`"${cleanUser}" kullanıcı adı başka biri tarafından alınmış. Başka bir tane dene.`);
+          } else {
+            alert("Yayınlama hatası: " + error.message);
+          }
+          return;
+        }
+
+        claimedUsername = cleanUser;
+        updateLiveLinkBanner();
+        pubBtn.textContent = "Yayında ✓";
+        setTimeout(() => (pubBtn.textContent = "Yayınla ve Linki Al"), 1800);
+      } finally {
+        pubBtn.disabled = false;
+      }
+    }
+
+    async function initAuth() {
+      if (!window.isSupabaseConfigured()) return;
+      sbClient = window.supabase.createClient(
+        window.TFNSLN_CONFIG.SUPABASE_URL,
+        window.TFNSLN_CONFIG.SUPABASE_ANON_KEY
+      );
+
+      const { data: { session } } = await sbClient.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        document.getElementById("auth-pill").textContent = currentUser.email;
+        document.getElementById("btn-auth-toggle").textContent = "Çıkış";
+        await loadUserProfileFromSupabase();
+      }
+
+      sbClient.auth.onAuthStateChange(async (_event, sess) => {
+        currentUser = sess?.user || null;
+        document.getElementById("auth-pill").textContent = currentUser ? currentUser.email : "Misafir";
+        document.getElementById("btn-auth-toggle").textContent = currentUser ? "Çıkış" : "Giriş Yap";
+        if (currentUser) {
+          document.getElementById("auth-modal").classList.remove("is-open");
+          await loadUserProfileFromSupabase();
+        } else {
+          isProUser = false;
+          updateLiveLinkBanner();
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const claimParam = params.get("claim");
+      if (claimParam) claimedUsername = claimParam.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.profile) PROFILE_DATA = parsed;
+        }
+      } catch {}
+
+      renderStudioPanel();
+      updateLivePreview(true);
+      initAuth();
+
+      document.querySelector(".studio-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".studio-tab");
+        if (!btn) return;
+        studioTab = btn.dataset.tab;
+        renderStudioPanel();
+      });
+
+      document.getElementById("prev-desktop").onclick = () => {
+        previewMode = "desktop";
+        document.getElementById("preview-frame-box").className = "preview-frame mode-desktop";
+        document.getElementById("prev-desktop").classList.add("btn-primary");
+        document.getElementById("prev-mobile").classList.remove("btn-primary");
+        fitDesktopPreview();
+      };
+      document.getElementById("prev-mobile").onclick = () => {
+        previewMode = "mobile";
+        document.getElementById("preview-frame-box").className = "preview-frame mode-mobile";
+        document.getElementById("prev-mobile").classList.add("btn-primary");
+        document.getElementById("prev-desktop").classList.remove("btn-primary");
+        fitDesktopPreview();
+      };
+      window.addEventListener("resize", fitDesktopPreview);
+      document.getElementById("preview-iframe").addEventListener("load", fitDesktopPreview);
+
+      document.getElementById("btn-publish").onclick = publishToSupabase;
+      document.getElementById("btn-auth-toggle").onclick = async () => {
+        if (!window.isSupabaseConfigured()) {
+          alert("Önce config.js dosyasına Supabase bilgilerini eklemelisin.");
+          return;
+        }
+        if (currentUser) {
+          await sbClient.auth.signOut();
+        } else {
+          document.getElementById("auth-modal").classList.add("is-open");
+        }
+      };
+      document.getElementById("btn-auth-close").onclick = () => {
+        document.getElementById("auth-modal").classList.remove("is-open");
+      };
+
+      const authMsg = document.getElementById("auth-msg");
+      document.getElementById("btn-signin").onclick = async () => {
+        authMsg.textContent = "Giriş yapılıyor...";
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-pass").value;
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+        authMsg.textContent = error ? error.message : "";
+      };
+      document.getElementById("btn-signup").onclick = async () => {
+        authMsg.textContent = "Kayıt oluşturuluyor...";
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-pass").value;
+        const { data, error } = await sbClient.auth.signUp({ email, password });
+        if (error) authMsg.textContent = error.message;
+        else if (!data.session) authMsg.textContent = "E-postana doğrulama linki gönderildi.";
+        else authMsg.textContent = "";
+      };
+
+      document.getElementById("btn-export-json").onclick = () => {
+        const blob = new Blob([JSON.stringify(PROFILE_DATA, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "tfnsln-yedek.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      };
+      document.getElementById("btn-import-json").onclick = () => document.getElementById("input-import-json").click();
+      document.getElementById("input-import-json").onchange = (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (p?.profile) { PROFILE_DATA = p; renderStudioPanel(); updateLivePreview(true); }
+          } catch {}
+        };
+        r.readAsText(f);
+      };
+    });
+  </script>
+</body>
+</html>
