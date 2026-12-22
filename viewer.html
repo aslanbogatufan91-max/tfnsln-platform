@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitrin — tfnsln</title>
+  <meta name="description" content="Kişisel zevk vitrini." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Vitrin — tfnsln" />
+  <meta property="og:description" content="Kişisel zevk vitrini." />
+  <meta property="og:image" content="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/viewer.css" />
+  <style>
+    .state-screen {
+      position: relative;
+      z-index: 2;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    .state-title {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 400;
+    }
+
+    .state-sub {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      max-width: 44ch;
+    }
+
+    .state-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #121110;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <main id="showcase-root" class="showcase-root">
+    <div class="state-screen">
+      <div class="state-sub">Vitrin yükleniyor...</div>
+    </div>
+  </main>
+
+  <div id="portrait-lightbox" class="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="Portre" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <script src="/viewer.js"></script>
+  <script>
+    function resolveUsernameFromLocation() {
+      const params = new URLSearchParams(window.location.search);
+      const qUser = params.get("u");
+      if (qUser) return qUser.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
+      if (!path || path === "viewer.html" || path === "viewer") return "";
+      return path.split("/")[0].toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    }
+
+    function renderNotFound(username) {
+      const root = document.getElementById("showcase-root");
+      root.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "state-screen";
+
+      const title = document.createElement("h1");
+      title.className = "state-title";
+      title.textContent = `@${username} henüz alınmamış`;
+
+      const sub = document.createElement("p");
+      sub.className = "state-sub";
+      sub.textContent = "Bu kullanıcı adı şu an boşta. İstersen hemen kendi vitrinin olarak alabilirsin.";
+
+      const btn = document.createElement("a");
+      btn.className = "state-btn";
+      btn.href = `/studio.html?claim=${encodeURIComponent(username)}`;
+      btn.textContent = `tfnsln/${username} Adresini Al ↗`;
+
+      box.append(title, sub, btn);
+      root.appendChild(box);
+    }
+
+    async function bootViewer() {
+      const root = document.getElementById("showcase-root");
+      const lb = document.getElementById("portrait-lightbox");
+      lb.addEventListener("click", () => lb.classList.remove("is-open"));
+
+      const username = resolveUsernameFromLocation();
+      const state = { mobileTab: "ben" };
+      let currentData = null;
+      let isPro = false;
+
+      if (!username || username === "ornek" || !window.isSupabaseConfigured()) {
+        currentData = JSON.parse(JSON.stringify(window.DEFAULT_PROFILE_DATA));
+        window.renderShowcaseInto(root, currentData, { isPro: false, state });
+        window.setupMobileSwipe(root, () => currentData, { isPro: false, state });
+        return;
+      }
+
+      try {
+        const sb = window.supabase.createClient(
+          window.TFNSLN_CONFIG.SUPABASE_URL,
+          window.TFNSLN_CONFIG.SUPABASE_ANON_KEY
+        );
+        const { data, error } = await sb
+          .from("profiles")
+          .select("username, profile_data, is_pro")
+          .eq("username", username)
+          .maybeSingle();
+
+        if (error || !data || !data.profile_data) {
+          renderNotFound(username);
+          return;
+        }
+
+        currentData = data.profile_data;
+        isPro = !!data.is_pro;
+        window.renderShowcaseInto(root, currentData, { isPro, state });
+        window.setupMobileSwipe(root, () => currentData, { isPro, state });
+      } catch {
+        renderNotFound(username);
+      }
+
+      window.addEventListener("resize", () => {
+        (window._fadeUpdaters || []).forEach((fn) => fn());
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", bootViewer);
+  </script>
+</body>
+</html>
