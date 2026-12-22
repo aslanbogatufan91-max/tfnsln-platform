@@ -185,7 +185,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
   mHandle.innerHTML = `<span class="dot-live"></span>`;
   mHandle.appendChild(document.createTextNode(profile.handle || ""));
   const mLabel = document.createElement("span");
-  mLabel.textContent = "kişisel vitrin";
+  mLabel.textContent = "kürasyon";
   mTop.append(mHandle, mLabel);
   rootEl.appendChild(mTop);
 
@@ -200,7 +200,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
   deskStatus.className = "desktop-status-row";
   const dLabel = document.createElement("span");
   dLabel.className = "live-pill";
-  dLabel.innerHTML = `<span class="dot-live"></span><span>kişisel vitrin</span>`;
+  dLabel.innerHTML = `<span class="dot-live"></span><span>kürasyon</span>`;
   deskStatus.appendChild(dLabel);
   if (isPro && !profile.hideProBadge) {
     const pBadge = document.createElement("span");
