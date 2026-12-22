@@ -165,6 +165,12 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
   dLabel.className = "live-pill";
   dLabel.innerHTML = `<span class="dot-live"></span><span>kişisel vitrin</span>`;
   deskStatus.appendChild(dLabel);
+  if (isPro && !profile.hideProBadge) {
+    const pBadge = document.createElement("span");
+    pBadge.className = "pro-badge";
+    pBadge.textContent = "PRO ★";
+    deskStatus.appendChild(pBadge);
+  }
 
   const pBox = document.createElement("div");
   pBox.className = "portrait-box";

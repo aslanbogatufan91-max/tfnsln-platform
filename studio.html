@@ -352,6 +352,32 @@
     let currentUser = null;
     let sbClient = null;
 
+    const FREE_LIMITS = { movies: 4, artists: 6, playlists: 2, links: 2 };
+
+    function countBadgeText(count, limit) {
+      return isProUser ? `${count} · Sınırsız` : `${count}/${limit}`;
+    }
+
+    function checkProLimit(key, arr, label) {
+      if (isProUser) return true;
+      const limit = FREE_LIMITS[key];
+      if ((arr || []).length >= limit) {
+        alert(`Ücretsiz planda en fazla ${limit} ${label} ekleyebilirsin. Sınırsız ekleme, tüm temalar ve özel rozet için Pro'ya geç.`);
+        studioTab = "theme";
+        renderStudioPanel();
+        return false;
+      }
+      return true;
+    }
+
+    function requireProFeature(msg) {
+      if (isProUser) return true;
+      alert(`${msg} Pro planına özeldir. Tüm temalar, sınırsız içerik ve özel rozet için Pro'ya geç.`);
+      studioTab = "theme";
+      renderStudioPanel();
+      return false;
+    }
+
     let studioTab = "profile";
     let expandedItemKey = null;
     let previewMode = "desktop";
@@ -952,7 +978,7 @@
         // Özel Linkler
         const c2 = document.createElement("div");
         c2.className = "ed-card";
-        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Linkler</span></div>`;
+        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Linkler</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${countBadgeText((profile.links || []).length, FREE_LIMITS.links)}</span></div>`;
         const qaL = document.createElement("div");
         qaL.className = "ed-quick-add";
         const qlT = document.createElement("input"); qlT.placeholder = "Link adı";
@@ -960,6 +986,7 @@
         const qlB = document.createElement("button"); qlB.type = "button"; qlB.className = "btn btn-sm btn-primary"; qlB.textContent = "+ Ekle";
         qlB.onclick = () => {
           if (!qlT.value.trim()) return;
+          if (!checkProLimit("links", profile.links, "özel link")) return;
           profile.links.push({ label: qlT.value.trim(), url: qlU.value.trim() || "https://" });
           renderStudioPanel(); updateLivePreview(true);
         };
@@ -1008,7 +1035,7 @@
         const cm = document.createElement("div");
         cm.className = `ed-card ${movies.enabled ? "" : "is-off"}`;
         const cmH = document.createElement("div"); cmH.className = "ed-head";
-        cmH.innerHTML = `<span class="ed-title">Favori Filmler &amp; Diziler</span>`;
+        cmH.innerHTML = `<span class="ed-title">Favori Filmler &amp; Diziler <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((movies.items || []).length, FREE_LIMITS.movies)}</span></span>`;
         cmH.appendChild(makeToggle(movies.enabled, (v) => { movies.enabled = v; cm.classList.toggle("is-off", !v); }));
         cm.appendChild(cmH);
 
@@ -1028,6 +1055,7 @@
             empty.innerHTML = `<div class="candidate-meta"><span class="candidate-title">Doğrulanmış sonuç bulunamadı</span><span class="candidate-sub">İngilizce adını veya yılını ekle ya da elle ekle.</span></div>`;
             const mBtn = document.createElement("button"); mBtn.type = "button"; mBtn.className = "btn btn-sm"; mBtn.textContent = "Elle Ekle";
             mBtn.onclick = () => {
+              if (!checkProLimit("movies", movies.items, "film/dizi")) return;
               const ym = q.match(/\b(19\d{2}|20\d{2})\b/);
               const ct = q.replace(/\b(19\d{2}|20\d{2})\b/g, "").replace(/\s+/g, " ").trim() || q;
               const ni = movies.items.length;
@@ -1046,6 +1074,7 @@
             meta.children[1].textContent = [c.year || "Yıl bilinmiyor", c.source].filter(Boolean).join(" · ");
             const pb = document.createElement("button"); pb.type = "button"; pb.className = "btn btn-sm btn-primary"; pb.textContent = "+ Ekle";
             pb.onclick = () => {
+              if (!checkProLimit("movies", movies.items, "film/dizi")) return;
               const ni = movies.items.length;
               movies.items.push({ title: c.title, year: c.year || "", posterUrl: c.posterUrl || "" });
               if (!c.posterUrl || !c.year) expandedItemKey = `movie-${ni}`;
@@ -1076,7 +1105,7 @@
         const cmu = document.createElement("div");
         cmu.className = `ed-card ${music.enabled ? "" : "is-off"}`;
         const cmuH = document.createElement("div"); cmuH.className = "ed-head";
-        cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (YT Music Listeleri)</span>`;
+        cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (YT Music Listeleri) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((music.items || []).length, FREE_LIMITS.playlists)}</span></span>`;
         cmuH.appendChild(makeToggle(music.enabled, (v) => { music.enabled = v; cmu.classList.toggle("is-off", !v); }));
         cmu.appendChild(cmuH);
 
@@ -1086,6 +1115,7 @@
         const qpB = document.createElement("button"); qpB.type = "button"; qpB.className = "btn btn-sm btn-primary"; qpB.textContent = "+ Ekle";
         qpB.onclick = async () => {
           const title = qpT.value.trim(); if (!title) return;
+          if (!checkProLimit("playlists", music.items, "çalma listesi")) return;
           qpB.textContent = "...";
           const info = await autoLookupMedia(title, "album", "400x400bb");
           music.items.push({ title, meta: "YouTube Music · Çalma Listesi", coverUrl: info?.artwork || "", url: qpU.value.trim() || "https://music.youtube.com" });
@@ -1110,7 +1140,7 @@
         const ca = document.createElement("div");
         ca.className = `ed-card ${artists.enabled ? "" : "is-off"}`;
         const caH = document.createElement("div"); caH.className = "ed-head";
-        caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar (YT Music)</span>`;
+        caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar (YT Music) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((artists.items || []).length, FREE_LIMITS.artists)}</span></span>`;
         caH.appendChild(makeToggle(artists.enabled, (v) => { artists.enabled = v; ca.classList.toggle("is-off", !v); }));
         ca.appendChild(caH);
 
@@ -1120,6 +1150,7 @@
         const qarB = document.createElement("button"); qarB.type = "button"; qarB.className = "btn btn-sm btn-primary"; qarB.textContent = "+ Ekle";
         const addArt = async () => {
           const name = qarN.value.trim(); if (!name) return;
+          if (!checkProLimit("artists", artists.items, "sanatçı/şarkı")) return;
           const track = qarT.value.trim();
           qarB.textContent = "..."; qarB.disabled = true;
           const info = await autoLookupMedia(`${name} ${track}`.trim(), "musicTrack", "400x400bb");
@@ -1149,15 +1180,18 @@
         c1.innerHTML = `<div class="ed-head"><span class="ed-title">Hazır Temalar</span></div>`;
         const presets = document.createElement("div"); presets.className = "theme-presets";
         [
-          { name: "Analog Koyu", bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757" },
+          { name: "Analog Koyu", bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757", free: true },
           { name: "Monokrom", bg: "#0E0E0E", surface: "#171717", text: "#F2F2F2", accent: "#A3A3A3" },
           { name: "Sıcak Kağıt", bg: "#F4EFE6", surface: "#E8E0D1", text: "#1E1B18", accent: "#C85A32" },
           { name: "Gece Sineması", bg: "#0D1117", surface: "#161B22", text: "#E6EDF3", accent: "#7C9CBF" }
         ].forEach((p) => {
+          const locked = !p.free && !isProUser;
           const b = document.createElement("button"); b.type = "button"; b.className = "preset-btn";
           b.style.background = p.bg; b.style.color = p.text;
-          b.innerHTML = `<span>${p.name}</span><span style="color:${p.accent}">●</span>`;
+          if (locked) b.style.opacity = "0.78";
+          b.innerHTML = `<span>${p.name}${locked ? ' <small style="opacity:0.75;font-size:10px;">(PRO)</small>' : ""}</span><span style="color:${p.accent}">●</span>`;
           b.onclick = () => {
+            if (locked && !requireProFeature(`${p.name} teması`)) return;
             Object.assign(PROFILE_DATA.theme, { bg: p.bg, surface: p.surface, text: p.text, accent: p.accent });
             renderStudioPanel(); updateLivePreview(true);
           };
@@ -1166,28 +1200,44 @@
         c1.appendChild(presets); panel.appendChild(c1);
 
         const c2 = document.createElement("div"); c2.className = "ed-card";
-        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span></div>`;
+        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO</span>' : ""}</div>`;
         const r = document.createElement("div"); r.className = "ed-row-2";
         r.append(
-          makeInput("Arka Plan", PROFILE_DATA.theme.bg, (v) => (PROFILE_DATA.theme.bg = v), "color"),
-          makeInput("Kart Zemini", PROFILE_DATA.theme.surface, (v) => (PROFILE_DATA.theme.surface = v), "color"),
-          makeInput("Ana Metin", PROFILE_DATA.theme.text, (v) => (PROFILE_DATA.theme.text = v), "color"),
-          makeInput("Vurgu", PROFILE_DATA.theme.accent, (v) => (PROFILE_DATA.theme.accent = v), "color")
+          makeInput("Arka Plan", PROFILE_DATA.theme.bg, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.bg = v; }, "color"),
+          makeInput("Kart Zemini", PROFILE_DATA.theme.surface, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.surface = v; }, "color"),
+          makeInput("Ana Metin", PROFILE_DATA.theme.text, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.text = v; }, "color"),
+          makeInput("Vurgu", PROFILE_DATA.theme.accent, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.accent = v; }, "color")
         );
         const fGrid = document.createElement("div"); fGrid.className = "theme-presets";
         Object.entries(window.FONT_PRESETS).forEach(([k, f]) => {
+          const locked = k !== "editorial" && !isProUser;
           const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm";
           if ((PROFILE_DATA.theme.fontPreset || "editorial") === k) b.classList.add("btn-primary");
-          b.style.fontFamily = f.display; b.textContent = f.label;
-          b.onclick = () => { PROFILE_DATA.theme.fontPreset = k; renderStudioPanel(); updateLivePreview(true); };
+          b.style.fontFamily = f.display;
+          b.textContent = locked ? `${f.label} (PRO)` : f.label;
+          b.onclick = () => {
+            if (locked && !requireProFeature("Özel yazı tipleri")) return;
+            PROFILE_DATA.theme.fontPreset = k; renderStudioPanel(); updateLivePreview(true);
+          };
           fGrid.appendChild(b);
         });
         c2.append(r, fGrid); panel.appendChild(c2);
 
         const proCard = document.createElement("div"); proCard.className = "ed-card";
-        proCard.innerHTML = `<div class="ed-head"><span class="ed-title">Plan Durumu</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isProUser ? "#22c55e" : "#8c867e"};">${isProUser ? "PRO AKTİF" : "ÜCRETSİZ"}</span></div>
-          <p style="font-size:12.5px;color:#b5afa6;">${isProUser ? "Pro aktif: Sayfanın altındaki tfnsln imzası gizlendi." : "Ücretsiz planda vitrinin altında ince tfnsln imzası görünür. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile imzayı kaldırabilirsin."}</p>`;
-        if (!isProUser) {
+        proCard.innerHTML = `<div class="ed-head"><span class="ed-title">Plan Durumu</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isProUser ? "#22c55e" : "#8c867e"};">${isProUser ? "PRO AKTİF ★" : "ÜCRETSİZ"}</span></div>
+          <p style="font-size:12.5px;color:#b5afa6;line-height:1.5;">${isProUser
+            ? "Pro aktif: Sınırsız film, sanatçı, çalma listesi ve link; tüm temalar & fontlar açık; tfnsln imzası gizlendi."
+            : "Ücretsiz planda en fazla 4 film, 6 sanatçı, 2 çalma listesi ve 2 link eklenebilir. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile sınırsız içerik, tüm temalar & fontlar, özel PRO rozeti ve imzasız vitrin açılır."}</p>`;
+        if (isProUser) {
+          const badgeRow = document.createElement("div");
+          badgeRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#d6d0c7;";
+          badgeRow.innerHTML = `<span>Vitrininde "PRO ★" rozeti görünsün</span>`;
+          badgeRow.appendChild(makeToggle(!PROFILE_DATA.profile.hideProBadge, (v) => {
+            PROFILE_DATA.profile.hideProBadge = !v;
+            updateLivePreview(true);
+          }));
+          proCard.appendChild(badgeRow);
+        } else {
           const proBtn = document.createElement("a");
           proBtn.className = "btn btn-sm btn-primary";
           proBtn.style.alignSelf = "flex-start";
