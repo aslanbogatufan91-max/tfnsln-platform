@@ -966,7 +966,7 @@
         uCard.innerHTML = `<div class="ed-head"><span class="ed-title">Kısa Linkin</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${window.TFNSLN_CONFIG.PUBLIC_DOMAIN}/...</span></div>`;
         const uField = makeInput("Kullanıcı Adın (sadece harf, rakam, - ve _)", claimedUsername, (v) => {
           claimedUsername = v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        }, "text", "ornek: tufan");
+        }, "text", "kullanici_adi");
         uCard.appendChild(uField);
         panel.appendChild(uCard);
 
@@ -1054,7 +1054,7 @@
         cm.appendChild(cmH);
 
         const qaM = document.createElement("div"); qaM.className = "ed-quick-add";
-        const qmI = document.createElement("input"); qmI.placeholder = "Film adı ve yılı yaz (ör. Otopsi 2016)...";
+        const qmI = document.createElement("input"); qmI.placeholder = "Film veya dizi adı ve yılı yaz...";
         const qmB = document.createElement("button"); qmB.type = "button"; qmB.className = "btn btn-sm btn-primary"; qmB.textContent = "Ara";
         const candBox = document.createElement("div"); candBox.className = "candidate-list";
 
