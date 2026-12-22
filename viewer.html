@@ -144,6 +144,7 @@
         isPro = !!data.is_pro;
         window.renderShowcaseInto(root, currentData, { isPro, state });
         window.setupMobileSwipe(root, () => currentData, { isPro, state });
+        sb.rpc("increment_profile_view", { target_username: username }).then(() => {}).catch(() => {});
       } catch {
         renderNotFound(username);
       }

@@ -349,8 +349,21 @@
     let PROFILE_DATA = JSON.parse(JSON.stringify(window.DEFAULT_PROFILE_DATA));
     let claimedUsername = "";
     let isProUser = false;
+    let profileViewsCount = 0;
     let currentUser = null;
     let sbClient = null;
+
+    const FREE_THEME = { bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757", fontPreset: "editorial" };
+    function isUsingProTheme() {
+      const t = PROFILE_DATA.theme || {};
+      return (
+        (t.bg || "").toLowerCase() !== FREE_THEME.bg.toLowerCase() ||
+        (t.surface || "").toLowerCase() !== FREE_THEME.surface.toLowerCase() ||
+        (t.text || "").toLowerCase() !== FREE_THEME.text.toLowerCase() ||
+        (t.accent || "").toLowerCase() !== FREE_THEME.accent.toLowerCase() ||
+        (t.fontPreset || "editorial") !== FREE_THEME.fontPreset
+      );
+    }
 
     const FREE_LIMITS = { movies: 3, artists: 4, playlists: 1, links: 1, socials: 2 };
 
@@ -1192,22 +1205,28 @@
           if (locked) b.style.opacity = "0.78";
           b.innerHTML = `<span>${p.name}${locked ? ' <small style="opacity:0.75;font-size:10px;">(PRO)</small>' : ""}</span><span style="color:${p.accent}">●</span>`;
           b.onclick = () => {
-            if (locked && !requireProFeature(`${p.name} teması`)) return;
             Object.assign(PROFILE_DATA.theme, { bg: p.bg, surface: p.surface, text: p.text, accent: p.accent });
             renderStudioPanel(); updateLivePreview(true);
           };
           presets.appendChild(b);
         });
-        c1.appendChild(presets); panel.appendChild(c1);
+        c1.appendChild(presets);
+        if (!isProUser && isUsingProTheme()) {
+          const prevNote = document.createElement("p");
+          prevNote.style.cssText = "font-size:11.5px;color:#d97757;margin-top:6px;";
+          prevNote.textContent = "Pro görünüm önizleniyor — yayınlamak için Pro'ya geçebilir veya Analog Koyu temasını seçebilirsin.";
+          c1.appendChild(prevNote);
+        }
+        panel.appendChild(c1);
 
         const c2 = document.createElement("div"); c2.className = "ed-card";
-        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO</span>' : ""}</div>`;
+        c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO (Önizleme Açık)</span>' : ""}</div>`;
         const r = document.createElement("div"); r.className = "ed-row-2";
         r.append(
-          makeInput("Arka Plan", PROFILE_DATA.theme.bg, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.bg = v; }, "color"),
-          makeInput("Kart Zemini", PROFILE_DATA.theme.surface, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.surface = v; }, "color"),
-          makeInput("Ana Metin", PROFILE_DATA.theme.text, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.text = v; }, "color"),
-          makeInput("Vurgu", PROFILE_DATA.theme.accent, (v) => { if (requireProFeature("Özel renk seçimi")) PROFILE_DATA.theme.accent = v; }, "color")
+          makeInput("Arka Plan", PROFILE_DATA.theme.bg, (v) => { PROFILE_DATA.theme.bg = v; }, "color"),
+          makeInput("Kart Zemini", PROFILE_DATA.theme.surface, (v) => { PROFILE_DATA.theme.surface = v; }, "color"),
+          makeInput("Ana Metin", PROFILE_DATA.theme.text, (v) => { PROFILE_DATA.theme.text = v; }, "color"),
+          makeInput("Vurgu", PROFILE_DATA.theme.accent, (v) => { PROFILE_DATA.theme.accent = v; }, "color")
         );
         const fGrid = document.createElement("div"); fGrid.className = "theme-presets";
         Object.entries(window.FONT_PRESETS).forEach(([k, f]) => {
@@ -1217,7 +1236,6 @@
           b.style.fontFamily = f.display;
           b.textContent = locked ? `${f.label} (PRO)` : f.label;
           b.onclick = () => {
-            if (locked && !requireProFeature("Özel yazı tipleri")) return;
             PROFILE_DATA.theme.fontPreset = k; renderStudioPanel(); updateLivePreview(true);
           };
           fGrid.appendChild(b);
@@ -1225,10 +1243,14 @@
         c2.append(r, fGrid); panel.appendChild(c2);
 
         const proCard = document.createElement("div"); proCard.className = "ed-card";
+        const viewsLine = isProUser
+          ? `Toplam Vitrin Görüntülenmesi: <strong style="color:#ede8e0;">${profileViewsCount}</strong>`
+          : `Görüntülenme İstatistiği: <strong style="color:#d97757;">Kilitli 🔒</strong> (Vitrinine kaç kişinin baktığını görmek için Pro'ya geç)`;
         proCard.innerHTML = `<div class="ed-head"><span class="ed-title">Plan Durumu</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isProUser ? "#22c55e" : "#8c867e"};">${isProUser ? "PRO AKTİF ★" : "ÜCRETSİZ"}</span></div>
           <p style="font-size:12.5px;color:#b5afa6;line-height:1.5;">${isProUser
             ? "Pro aktif: Sınırsız film, sanatçı, çalma listesi ve link; tüm temalar & fontlar açık; tfnsln imzası gizlendi."
-            : "Ücretsiz planda en fazla 3 film, 4 sanatçı, 1 çalma listesi, 1 özel link ve 2 sosyal medya bağlantısı eklenebilir. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile sınırsız içerik, tüm temalar & fontlar, özel PRO rozeti ve imzasız vitrin açılır."}</p>`;
+            : "Ücretsiz planda en fazla 3 film, 4 sanatçı, 1 çalma listesi, 1 özel link ve 2 sosyal medya bağlantısı yayınlanabilir. Kurucu Üye Fırsatı: " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile sınırsız içerik, tüm temalar & fontlar, görüntülenme sayısı, özel PRO rozeti ve imzasız vitrin açılır."}</p>
+          <p style="font-size:12px;color:#9d978f;margin-top:2px;">${viewsLine}</p>`;
         if (isProUser) {
           const badgeRow = document.createElement("div");
           badgeRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#d6d0c7;";
@@ -1264,6 +1286,16 @@
         isProUser = !!data.is_pro;
         if (data.profile_data) PROFILE_DATA = data.profile_data;
       }
+      try {
+        const { data: vData } = await sbClient
+          .from("profiles")
+          .select("views_count")
+          .eq("id", currentUser.id)
+          .maybeSingle();
+        if (vData && typeof vData.views_count === "number") {
+          profileViewsCount = vData.views_count;
+        }
+      } catch {}
       updateLiveLinkBanner();
       renderStudioPanel();
       updateLivePreview(true);
@@ -1284,6 +1316,12 @@
         studioTab = "profile";
         renderStudioPanel();
         alert("Lütfen en az 3 karakterli, geçerli bir kullanıcı adı seç (harf, rakam, - veya _).");
+        return;
+      }
+      if (!isProUser && isUsingProTheme()) {
+        studioTab = "theme";
+        renderStudioPanel();
+        alert("Seçtiğin tema, özel renk veya yazı tipi Pro planına özeldir. Bu görünümü yayınlamak için Pro'ya geçebilir ya da 'Analog Koyu' temasını ve 'Editoryal' yazı tipini seçebilirsin.");
         return;
       }
 

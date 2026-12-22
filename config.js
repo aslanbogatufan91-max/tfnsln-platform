@@ -8,7 +8,7 @@ window.TFNSLN_CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_CjyR-jdeTdilyuq1NrMq5Q_wx7EPBJg",
   BRAND_NAME: "tfnsln",
   PUBLIC_DOMAIN: "", // Canlı domainin (boş bırakılırsa otomatik mevcut site adresi kullanılır)
-  PRO_PRICE_LABEL: "150 TL (Tek Seferlik)",
+  PRO_PRICE_LABEL: "250 TL yerine 150 TL (Tek Seferlik · Ömür Boyu)",
   PRO_CONTACT_URL: "https://instagram.com" // Pro aktivasyon / iletişim linkin
 };
 

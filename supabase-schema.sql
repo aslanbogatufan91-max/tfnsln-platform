@@ -9,6 +9,7 @@ create table if not exists public.profiles (
   username text unique not null check (username ~ '^[a-z0-9_-]{3,24}$'),
   profile_data jsonb not null default '{}'::jsonb,
   is_pro boolean not null default false,
+  views_count integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -58,6 +59,23 @@ drop trigger if exists trg_protect_is_pro on public.profiles;
 create trigger trg_protect_is_pro
   before insert or update on public.profiles
   for each row execute function public.protect_is_pro();
+
+-- 3b. Görüntülenme Sayacı (Anonim ziyaretçiler sadece +1 artırabilir)
+alter table public.profiles add column if not exists views_count integer not null default 0;
+
+create or replace function public.increment_profile_view(target_username text)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.profiles
+  set views_count = coalesce(views_count, 0) + 1
+  where username = target_username;
+end;
+$$;
+
+grant execute on function public.increment_profile_view(text) to anon, authenticated;
 
 -- 4. Görseller için Public Storage Bucket ("media")
 insert into storage.buckets (id, name, public)
