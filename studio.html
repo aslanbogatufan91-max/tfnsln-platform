@@ -1313,21 +1313,21 @@
         const cmu = document.createElement("div");
         cmu.className = `ed-card ${music.enabled ? "" : "is-off"}`;
         const cmuH = document.createElement("div"); cmuH.className = "ed-head";
-        cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (YT Music Listeleri) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((music.items || []).length, FREE_LIMITS.playlists)}</span></span>`;
+        cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (Çalma Listeleri) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((music.items || []).length, FREE_LIMITS.playlists)}</span></span>`;
         cmuH.appendChild(makeToggle(music.enabled, (v) => { music.enabled = v; cmu.classList.toggle("is-off", !v); }));
         cmu.appendChild(cmuH);
         cmu.appendChild(makeInput(isProUser ? "Bölüm Başlığı" : "Bölüm Başlığı (PRO)", music.title || "Dinlediklerim", (v) => (music.title = v)));
 
         const qaP = document.createElement("div"); qaP.className = "ed-quick-add";
         const qpT = document.createElement("input"); qpT.placeholder = "Liste adı";
-        const qpU = document.createElement("input"); qpU.placeholder = "YT Music linki";
+        const qpU = document.createElement("input"); qpU.placeholder = "Spotify / Apple / YT Music linki";
         const qpB = document.createElement("button"); qpB.type = "button"; qpB.className = "btn btn-sm btn-primary"; qpB.textContent = "+ Ekle";
         qpB.onclick = async () => {
           const title = qpT.value.trim(); if (!title) return;
           if (!checkProLimit("playlists", music.items, "çalma listesi")) return;
           qpB.textContent = "...";
           const info = await autoLookupMedia(title, "album", "400x400bb");
-          music.items.push({ title, meta: "YouTube Music · Çalma Listesi", coverUrl: info?.artwork || "", url: qpU.value.trim() || "https://music.youtube.com" });
+          music.items.push({ title, meta: "Çalma Listesi", coverUrl: info?.artwork || "", url: qpU.value.trim() || "" });
           qpB.textContent = "+ Ekle"; renderStudioPanel(); updateLivePreview(true);
         };
         qaP.append(qpT, qpU, qpB); cmu.appendChild(qaP);
@@ -1338,7 +1338,7 @@
             renderBody: (b) => {
               const r = document.createElement("div"); r.className = "ed-row-2";
               r.append(makeInput("Liste Adı", pl.title, (v) => (pl.title = v)), makeInput("Açıklama", pl.meta, (v) => (pl.meta = v)));
-              b.append(r, makeInput("YT Music Linki", pl.url, (v) => (pl.url = v)), makeImageInput("Kapak", pl.coverUrl, (v) => (pl.coverUrl = v), {
+              b.append(r, makeInput("Liste Linki (Spotify / YT / Apple)", pl.url, (v) => (pl.url = v)), makeImageInput("Kapak", pl.coverUrl, (v) => (pl.coverUrl = v), {
                 buttonText: "Kapak Bul", entity: "album", sizeStr: "400x400bb", square: true, getTerm: () => pl.title
               }));
             }
@@ -1349,7 +1349,7 @@
         const ca = document.createElement("div");
         ca.className = `ed-card ${artists.enabled ? "" : "is-off"}`;
         const caH = document.createElement("div"); caH.className = "ed-head";
-        caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar (YT Music) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((artists.items || []).length, FREE_LIMITS.artists)}</span></span>`;
+        caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((artists.items || []).length, FREE_LIMITS.artists)}</span></span>`;
         caH.appendChild(makeToggle(artists.enabled, (v) => { artists.enabled = v; ca.classList.toggle("is-off", !v); }));
         ca.appendChild(caH);
         ca.appendChild(makeInput(isProUser ? "Bölüm Başlığı" : "Bölüm Başlığı (PRO)", artists.title || "Sanatçılar & Şarkılar", (v) => (artists.title = v)));
@@ -1374,11 +1374,11 @@
 
         artists.items.forEach((a, i) => {
           ca.appendChild(makeAccordionItem({
-            key: `art-${i}`, thumbUrl: a.avatarUrl, isCircle: true, title: a.name, subtitle: a.track || "YT Music", arr: artists.items, idx: i,
+            key: `art-${i}`, thumbUrl: a.avatarUrl, isCircle: true, title: a.name, subtitle: a.track || "Müzik", arr: artists.items, idx: i,
             renderBody: (b) => {
               const r = document.createElement("div"); r.className = "ed-row-2";
               r.append(makeInput("Sanatçı", a.name, (v) => (a.name = v)), makeInput("Şarkı", a.track, (v) => (a.track = v)));
-              b.append(r, makeInput("Özel YT Music Linki", a.ytMusicUrl, (v) => (a.ytMusicUrl = v)), makeImageInput("Fotoğraf", a.avatarUrl, (v) => (a.avatarUrl = v), {
+              b.append(r, makeInput("Müzik Linki (Spotify / YT / Apple)", a.musicUrl || a.ytMusicUrl || "", (v) => (a.musicUrl = v)), makeImageInput("Fotoğraf", a.avatarUrl, (v) => (a.avatarUrl = v), {
                 buttonText: "Kapak Bul", entity: "musicTrack", sizeStr: "400x400bb", square: true, getTerm: () => `${a.name} ${a.track || ""}`.trim()
               }));
             }

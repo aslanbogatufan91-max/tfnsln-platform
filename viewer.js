@@ -53,11 +53,12 @@ window.googleMovieSearchUrl = function (title, year) {
 };
 
 window.ytMusicArtistUrl = function (item) {
-  if (item.ytMusicUrl && item.ytMusicUrl.trim()) {
-    return window.safeUrl(item.ytMusicUrl.trim(), "https://music.youtube.com");
+  const custom = (item.musicUrl || item.ytMusicUrl || "").trim();
+  if (custom) {
+    return window.safeUrl(custom, "https://www.google.com");
   }
   const q = encodeURIComponent(`${item.name || ""} ${item.track || ""}`.trim());
-  return `https://music.youtube.com/search?q=${q}`;
+  return `https://www.google.com/search?q=${q}`;
 };
 
 window.createFallbackImage = function (label) {
@@ -458,7 +459,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     h2.textContent = music.title || "Dinlediklerim";
     const sub = document.createElement("span");
     sub.className = "panel-sub";
-    sub.textContent = music.subtitle || "tıkla → YT Music";
+    sub.textContent = music.subtitle || "tıkla → dinle";
     head.append(h2, sub);
     muPanel.appendChild(head);
 
@@ -467,7 +468,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     (music.items || []).forEach((pl) => {
       const a = document.createElement("a");
       a.className = "playlist-card";
-      a.href = window.safeUrl(pl.url, "https://music.youtube.com");
+      a.href = window.safeUrl(pl.url, "#");
       a.target = "_blank";
       a.rel = "noopener noreferrer";
 
@@ -517,7 +518,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     h2.textContent = artists.title || "Sanatçılar & Şarkılar";
     const sub = document.createElement("span");
     sub.className = "panel-sub";
-    sub.textContent = artists.subtitle || "tıkla → YT Music";
+    sub.textContent = artists.subtitle || "tıkla → dinle";
     head.append(h2, sub);
 
     const grid = document.createElement("div");

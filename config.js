@@ -51,7 +51,7 @@ window.DEFAULT_PROFILE_DATA = {
     ],
     socials: [
       { label: "Instagram", url: "https://instagram.com" },
-      { label: "YT Music", url: "https://music.youtube.com" }
+      { label: "Spotify", url: "https://open.spotify.com" }
     ]
   },
   movies: {
@@ -84,26 +84,26 @@ window.DEFAULT_PROFILE_DATA = {
   music: {
     enabled: true,
     title: "Dinlediklerim",
-    subtitle: "tıkla → YT Music",
+    subtitle: "tıkla → dinle",
     items: [
       {
         title: "Gece Sürüşü",
-        meta: "YouTube Music · Çalma Listesi",
+        meta: "Çalma Listesi",
         coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80",
-        url: "https://music.youtube.com"
+        url: "https://open.spotify.com"
       },
       {
         title: "Loş & Analog",
-        meta: "YouTube Music · Çalma Listesi",
+        meta: "Çalma Listesi",
         coverUrl: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=200&q=80",
-        url: "https://music.youtube.com"
+        url: "https://open.spotify.com"
       }
     ]
   },
   artists: {
     enabled: true,
     title: "Sanatçılar & Şarkılar",
-    subtitle: "tıkla → YT Music",
+    subtitle: "tıkla → dinle",
     items: [
       {
         name: "The Weeknd",
