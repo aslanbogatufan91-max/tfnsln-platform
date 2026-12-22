@@ -60,12 +60,11 @@ module.exports = async (req, res) => {
     if (rawUser && rawUser !== "ornek" && url.startsWith("https://") && !url.includes("SENIN-PROJE-ID") && key.length > 20) {
       try {
         const apiUrl = `${url}/rest/v1/profiles?username=eq.${encodeURIComponent(rawUser)}&select=username,profile_data&limit=1`;
-        const resp = await fetch(apiUrl, {
-          headers: {
-            apikey: key,
-            Authorization: `Bearer ${key}`
-          }
-        });
+        const headers = { apikey: key };
+        if (!key.startsWith("sb_publishable_")) {
+          headers.Authorization = `Bearer ${key}`;
+        }
+        const resp = await fetch(apiUrl, { headers });
         if (resp.ok) {
           const rows = await resp.json();
           const row = rows?.[0];
