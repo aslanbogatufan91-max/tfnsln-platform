@@ -23,43 +23,69 @@ function readSupabaseConfig() {
   }
 }
 
-module.exports = async (req, res) => {
-  const viewerPath = path.join(process.cwd(), "viewer.html");
-  let html = fs.readFileSync(viewerPath, "utf8");
-
-  const rawUser = String(req.query?.u || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-  const { url, key } = readSupabaseConfig();
-
-  if (rawUser && url.startsWith("https://") && !url.includes("SENIN-PROJE-ID") && key.length > 20) {
+async function loadViewerHtml(req) {
+  const candidates = [
+    path.join(process.cwd(), "viewer.html"),
+    path.join(__dirname, "..", "viewer.html")
+  ];
+  for (const p of candidates) {
     try {
-      const apiUrl = `${url}/rest/v1/profiles?username=eq.${encodeURIComponent(rawUser)}&select=username,profile_data&limit=1`;
-      const resp = await fetch(apiUrl, {
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`
-        }
-      });
-      if (resp.ok) {
-        const rows = await resp.json();
-        const row = rows?.[0];
-        const p = row?.profile_data?.profile;
-        if (p) {
-          const title = escapeAttr(row.profile_data.pageTitle || p.name || `@${rawUser}`);
-          const desc = escapeAttr(p.bio || "Kişisel zevk vitrini.");
-          const img = p.avatarUrl && p.avatarUrl.startsWith("http") ? escapeAttr(p.avatarUrl) : "";
-
-          html = html
-            .replace(/<title>.*?<\/title>/, `<title>${title} — tfnsln</title>`)
-            .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${desc}" />`)
-            .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${title}" />`)
-            .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${desc}" />`)
-            .replace(/<meta property="og:image" content="[^"]*"\s*\/>/, `<meta property="og:image" content="${img}" />`);
-        }
-      }
+      if (fs.existsSync(p)) return fs.readFileSync(p, "utf8");
     } catch {}
   }
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  const proto = req.headers["x-forwarded-proto"] || "https";
+  if (host) {
+    const resp = await fetch(`${proto}://${host}/viewer.html`);
+    if (resp.ok) return await resp.text();
+  }
+  return null;
+}
 
-  res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
-  res.status(200).send(html);
+module.exports = async (req, res) => {
+  try {
+    let html = await loadViewerHtml(req);
+    if (!html) {
+      res.status(404).send("viewer.html bulunamadi");
+      return;
+    }
+
+    const rawUser = String(req.query?.u || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const { url, key } = readSupabaseConfig();
+
+    if (rawUser && rawUser !== "ornek" && url.startsWith("https://") && !url.includes("SENIN-PROJE-ID") && key.length > 20) {
+      try {
+        const apiUrl = `${url}/rest/v1/profiles?username=eq.${encodeURIComponent(rawUser)}&select=username,profile_data&limit=1`;
+        const resp = await fetch(apiUrl, {
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`
+          }
+        });
+        if (resp.ok) {
+          const rows = await resp.json();
+          const row = rows?.[0];
+          const p = row?.profile_data?.profile;
+          if (p) {
+            const title = escapeAttr(row.profile_data.pageTitle || p.name || `@${rawUser}`);
+            const desc = escapeAttr(p.bio || "Kişisel zevk vitrini.");
+            const img = p.avatarUrl && p.avatarUrl.startsWith("http") ? escapeAttr(p.avatarUrl) : "";
+
+            html = html
+              .replace(/<title>.*?<\/title>/, `<title>${title} — tfnsln</title>`)
+              .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${desc}" />`)
+              .replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${title}" />`)
+              .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${desc}" />`)
+              .replace(/<meta property="og:image" content="[^"]*"\s*\/>/, `<meta property="og:image" content="${img}" />`);
+          }
+        }
+      } catch {}
+    }
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+    res.status(200).send(html);
+  } catch (err) {
+    res.status(500).send("Sunucu hatasi: " + (err?.message || "bilinmiyor"));
+  }
 };

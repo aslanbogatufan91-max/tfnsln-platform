@@ -1,7 +1,13 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/profile.js": {
+      "includeFiles": "{viewer.html,config.js}"
+    }
+  },
   "rewrites": [
     { "source": "/studio", "destination": "/studio.html" },
-    { "source": "/:username([a-zA-Z0-9_-]{3,24})", "destination": "/api/profile?u=:username" }
+    { "source": "/viewer", "destination": "/viewer.html" },
+    { "source": "/:username((?!studio$|viewer$|index$|api$)[a-zA-Z0-9_-]{3,24})", "destination": "/api/profile?u=:username" }
   ]
 }
