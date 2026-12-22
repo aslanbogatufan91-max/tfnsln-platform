@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -361,8 +361,20 @@
         (t.surface || "").toLowerCase() !== FREE_THEME.surface.toLowerCase() ||
         (t.text || "").toLowerCase() !== FREE_THEME.text.toLowerCase() ||
         (t.accent || "").toLowerCase() !== FREE_THEME.accent.toLowerCase() ||
-        (t.fontPreset || "modern") !== FREE_THEME.fontPreset
+        (t.fontPreset || "modern") !== FREE_THEME.fontPreset ||
+        !!(t.bgImageUrl || "").trim() ||
+        t.grain === true
       );
+    }
+
+    function getProOnlyViolations() {
+      const reasons = [];
+      if (isUsingProTheme()) reasons.push("özel tema / yazı tipi / arka plan fotoğrafı / film greni");
+      if (PROFILE_DATA.profile?.spotlight?.enabled) reasons.push("Şu An Öne Çıkan (Spotlight) kartı");
+      if ((PROFILE_DATA.movies?.title || "Favori Filmler & Diziler") !== "Favori Filmler & Diziler") reasons.push("özel bölüm başlığı");
+      if ((PROFILE_DATA.music?.title || "Dinlediklerim") !== "Dinlediklerim") reasons.push("özel bölüm başlığı");
+      if ((PROFILE_DATA.artists?.title || "Sanatçılar & Şarkılar") !== "Sanatçılar & Şarkılar") reasons.push("özel bölüm başlığı");
+      return [...new Set(reasons)];
     }
 
     const FREE_LIMITS = { movies: 3, artists: 4, playlists: 1, links: 1, socials: 2 };
@@ -437,7 +449,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/viewer.css" />
 </head>
 <body>
@@ -453,13 +465,13 @@
     const STATE = { mobileTab: "ben" };
     const root = document.getElementById("showcase-root");
     document.getElementById("portrait-lightbox").addEventListener("click", (e) => e.currentTarget.classList.remove("is-open"));
-    window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, state: STATE });
-    window.setupMobileSwipe(root, () => DATA, { isPro: IS_PRO, state: STATE });
+    window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, studioPreview: true, state: STATE });
+    window.setupMobileSwipe(root, () => DATA, { isPro: IS_PRO, studioPreview: true, state: STATE });
     window.addEventListener("message", (e) => {
       if (e.source !== window.parent || !e.data || e.data.type !== "SYNC_DATA") return;
       DATA = e.data.payload;
       IS_PRO = !!e.data.isPro;
-      window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, state: STATE });
+      window.renderShowcaseInto(root, DATA, { isPro: IS_PRO, studioPreview: true, state: STATE });
     });
   <\/script>
 </body>
@@ -482,6 +494,164 @@
       box.style.width = `${Math.floor(1220 * scale)}px`;
       box.style.height = `${Math.floor(760 * scale)}px`;
       iframe.style.transform = `scale(${scale})`;
+    }
+
+    function loadCanvasImg(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.referrerPolicy = "no-referrer";
+        const t = setTimeout(() => resolve(null), 4000);
+        img.onload = () => { clearTimeout(t); resolve(img); };
+        img.onerror = () => { clearTimeout(t); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    async function downloadStoryCardPng(btn) {
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Hazırlanıyor...";
+      try {
+        const W = 1080, H = 1920;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const ctx = c.getContext("2d");
+        const t = PROFILE_DATA.theme || {};
+        const p = PROFILE_DATA.profile || {};
+        const bg = t.bg || "#121110";
+        const surface = t.surface || "#1A1816";
+        const text = t.text || "#EDE8E0";
+        const accent = t.accent || "#D97757";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle top glow
+        const grad = ctx.createRadialGradient(W * 0.5, 260, 40, W * 0.5, 260, 620);
+        grad.addColorStop(0, accent + "33");
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer frame
+        ctx.fillStyle = surface;
+        ctx.strokeStyle = text + "22";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(72, 120, W - 144, H - 240, 36);
+        ctx.fill();
+        ctx.stroke();
+
+        // Avatar
+        const avImg = await loadCanvasImg(window.safeUrl(p.avatarUrl, ""));
+        const cx = W / 2, cy = 320, r = 108;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (avImg) {
+          ctx.drawImage(avImg, cx - r, cy - r, r * 2, r * 2);
+        } else {
+          ctx.fillStyle = accent + "33";
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.fillStyle = text;
+          ctx.font = "600 72px 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText((p.name || "T")[0].toUpperCase(), cx, cy);
+        }
+        ctx.restore();
+
+        // Handle & Name
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = accent;
+        ctx.font = "500 28px 'JetBrains Mono', monospace";
+        ctx.fillText(p.handle || `@${claimedUsername || "vitrin"}`, W / 2, 490);
+
+        ctx.fillStyle = text;
+        ctx.font = "400 76px 'Instrument Serif', Georgia, serif";
+        ctx.fillText((p.name || "Vitrin").slice(0, 26), W / 2, 578);
+
+        // Bio
+        ctx.fillStyle = text + "B8";
+        ctx.font = "400 30px 'Inter', sans-serif";
+        const bioWords = String(p.bio || "").split(/\s+/).filter(Boolean);
+        let line = "", y = 650;
+        for (const w of bioWords) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > W - 260) {
+            ctx.fillText(line, W / 2, y);
+            line = w;
+            y += 42;
+            if (y > 750) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && y <= 750) ctx.fillText(line, W / 2, y);
+
+        // Movies section
+        const movies = (PROFILE_DATA.movies?.items || []).slice(0, 3);
+        ctx.fillStyle = text + "88";
+        ctx.font = "500 24px 'JetBrains Mono', monospace";
+        ctx.fillText((PROFILE_DATA.movies?.title || "FAVORİ FİLMLER").toUpperCase(), W / 2, 850);
+
+        const cardW = 260, cardH = 390, gap = 36;
+        const totalW = movies.length * cardW + Math.max(0, movies.length - 1) * gap;
+        let sx = (W - totalW) / 2;
+        for (const m of movies) {
+          const pImg = await loadCanvasImg(window.safeUrl(m.posterUrl, ""));
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(sx, 895, cardW, cardH, 16);
+          ctx.clip();
+          if (pImg) {
+            ctx.drawImage(pImg, sx, 895, cardW, cardH);
+          } else {
+            ctx.fillStyle = bg;
+            ctx.fillRect(sx, 895, cardW, cardH);
+            ctx.fillStyle = text + "AA";
+            ctx.font = "500 24px 'Inter', sans-serif";
+            ctx.fillText((m.title || "").slice(0, 16), sx + cardW / 2, 1090);
+          }
+          ctx.restore();
+
+          ctx.fillStyle = text;
+          ctx.font = "500 24px 'Inter', sans-serif";
+          ctx.fillText((m.title || "").slice(0, 18), sx + cardW / 2, 1326);
+          if (m.year) {
+            ctx.fillStyle = text + "77";
+            ctx.font = "400 20px 'JetBrains Mono', monospace";
+            ctx.fillText(String(m.year), sx + cardW / 2, 1358);
+          }
+          sx += cardW + gap;
+        }
+
+        // Bottom CTA pill
+        const linkText = claimedUsername ? getShortLink(claimedUsername) : "tfnsln.vercel.app";
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 280, 1520, 560, 88, 44);
+        ctx.fill();
+        ctx.fillStyle = bg;
+        ctx.font = "600 30px 'JetBrains Mono', monospace";
+        ctx.textBaseline = "middle";
+        ctx.fillText(linkText, W / 2, 1564);
+
+        const a = document.createElement("a");
+        a.download = `tfnsln-${claimedUsername || "hikaye"}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+      } catch (err) {
+        alert("Hikaye kartı oluşturulamadı: " + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
     }
 
     function updateLivePreview(immediate = false) {
@@ -988,6 +1158,29 @@
         );
         panel.appendChild(c1);
 
+        // Şu An Öne Çıkan (PRO Spotlight)
+        profile.spotlight = profile.spotlight || { enabled: false, tag: "Şu an izliyorum", title: "", note: "", imageUrl: "" };
+        const sp = profile.spotlight;
+        const cSpot = document.createElement("div");
+        cSpot.className = `ed-card ${sp.enabled ? "" : "is-off"}`;
+        const cSpotH = document.createElement("div");
+        cSpotH.className = "ed-head";
+        cSpotH.innerHTML = `<span class="ed-title">Şu An Öne Çıkan (Spotlight) ${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;margin-left:6px;">PRO</span>' : ""}</span>`;
+        cSpotH.appendChild(makeToggle(!!sp.enabled, (v) => { sp.enabled = v; cSpot.classList.toggle("is-off", !v); }));
+        const spRow = document.createElement("div");
+        spRow.className = "ed-row-2";
+        spRow.append(
+          makeInput("Etiket (ör. Şu an izliyorum)", sp.tag || "", (v) => (sp.tag = v)),
+          makeInput("Başlık (ör. Severance)", sp.title || "", (v) => (sp.title = v))
+        );
+        cSpot.append(
+          cSpotH,
+          spRow,
+          makeInput("Kısa Not (opsiyonel)", sp.note || "", (v) => (sp.note = v)),
+          makeImageInput("Küçük Kapak Görseli (opsiyonel)", sp.imageUrl || "", (v) => (sp.imageUrl = v))
+        );
+        panel.appendChild(cSpot);
+
         // Özel Linkler
         const c2 = document.createElement("div");
         c2.className = "ed-card";
@@ -1052,6 +1245,7 @@
         cmH.innerHTML = `<span class="ed-title">Favori Filmler &amp; Diziler <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((movies.items || []).length, FREE_LIMITS.movies)}</span></span>`;
         cmH.appendChild(makeToggle(movies.enabled, (v) => { movies.enabled = v; cm.classList.toggle("is-off", !v); }));
         cm.appendChild(cmH);
+        cm.appendChild(makeInput(isProUser ? "Bölüm Başlığı" : "Bölüm Başlığı (PRO)", movies.title || "Favori Filmler & Diziler", (v) => (movies.title = v)));
 
         const qaM = document.createElement("div"); qaM.className = "ed-quick-add";
         const qmI = document.createElement("input"); qmI.placeholder = "Film veya dizi adı ve yılı yaz...";
@@ -1122,6 +1316,7 @@
         cmuH.innerHTML = `<span class="ed-title">Dinlediklerim (YT Music Listeleri) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((music.items || []).length, FREE_LIMITS.playlists)}</span></span>`;
         cmuH.appendChild(makeToggle(music.enabled, (v) => { music.enabled = v; cmu.classList.toggle("is-off", !v); }));
         cmu.appendChild(cmuH);
+        cmu.appendChild(makeInput(isProUser ? "Bölüm Başlığı" : "Bölüm Başlığı (PRO)", music.title || "Dinlediklerim", (v) => (music.title = v)));
 
         const qaP = document.createElement("div"); qaP.className = "ed-quick-add";
         const qpT = document.createElement("input"); qpT.placeholder = "Liste adı";
@@ -1157,6 +1352,7 @@
         caH.innerHTML = `<span class="ed-title">Sanatçılar &amp; Şarkılar (YT Music) <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;margin-left:6px;">${countBadgeText((artists.items || []).length, FREE_LIMITS.artists)}</span></span>`;
         caH.appendChild(makeToggle(artists.enabled, (v) => { artists.enabled = v; ca.classList.toggle("is-off", !v); }));
         ca.appendChild(caH);
+        ca.appendChild(makeInput(isProUser ? "Bölüm Başlığı" : "Bölüm Başlığı (PRO)", artists.title || "Sanatçılar & Şarkılar", (v) => (artists.title = v)));
 
         const qaA = document.createElement("div"); qaA.className = "ed-quick-add";
         const qarN = document.createElement("input"); qarN.placeholder = "Sanatçı (ör. Duman)";
@@ -1219,6 +1415,29 @@
         }
         panel.appendChild(c1);
 
+        // Şu An Öne Çıkan (PRO Spotlight)
+        profile.spotlight = profile.spotlight || { enabled: false, tag: "Şu an izliyorum", title: "", note: "", imageUrl: "" };
+        const sp = profile.spotlight;
+        const cSpot = document.createElement("div");
+        cSpot.className = `ed-card ${sp.enabled ? "" : "is-off"}`;
+        const cSpotH = document.createElement("div");
+        cSpotH.className = "ed-head";
+        cSpotH.innerHTML = `<span class="ed-title">Şu An Öne Çıkan (Spotlight) ${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;margin-left:6px;">PRO</span>' : ""}</span>`;
+        cSpotH.appendChild(makeToggle(!!sp.enabled, (v) => { sp.enabled = v; cSpot.classList.toggle("is-off", !v); }));
+        const spRow = document.createElement("div");
+        spRow.className = "ed-row-2";
+        spRow.append(
+          makeInput("Etiket (ör. Şu an izliyorum)", sp.tag || "", (v) => (sp.tag = v)),
+          makeInput("Başlık (ör. Severance)", sp.title || "", (v) => (sp.title = v))
+        );
+        cSpot.append(
+          cSpotH,
+          spRow,
+          makeInput("Kısa Not (opsiyonel)", sp.note || "", (v) => (sp.note = v)),
+          makeImageInput("Küçük Kapak Görseli (opsiyonel)", sp.imageUrl || "", (v) => (sp.imageUrl = v))
+        );
+        panel.appendChild(cSpot);
+
         const c2 = document.createElement("div"); c2.className = "ed-card";
         c2.innerHTML = `<div class="ed-head"><span class="ed-title">Özel Renkler &amp; Font</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO (Önizleme Açık)</span>' : ""}</div>`;
         const r = document.createElement("div"); r.className = "ed-row-2";
@@ -1241,6 +1460,36 @@
           fGrid.appendChild(b);
         });
         c2.append(r, fGrid); panel.appendChild(c2);
+
+        const cAtmos = document.createElement("div"); cAtmos.className = "ed-card";
+        cAtmos.innerHTML = `<div class="ed-head"><span class="ed-title">Arka Plan Fotoğrafı &amp; Atmosfer</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO (Önizleme Açık)</span>' : ""}</div>`;
+        const grainRow = document.createElement("div");
+        grainRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#d6d0c7;";
+        grainRow.innerHTML = `<span>Analog Film Greni Efekti</span>`;
+        grainRow.appendChild(makeToggle(PROFILE_DATA.theme.grain === true, (v) => {
+          PROFILE_DATA.theme.grain = v;
+          updateLivePreview(true);
+        }));
+        cAtmos.append(
+          makeImageInput("Bulanık Arka Plan Fotoğrafı (URL)", PROFILE_DATA.theme.bgImageUrl || "", (v) => (PROFILE_DATA.theme.bgImageUrl = v)),
+          grainRow
+        );
+        panel.appendChild(cAtmos);
+
+        const cStory = document.createElement("div"); cStory.className = "ed-card";
+        cStory.innerHTML = `<div class="ed-head"><span class="ed-title">Instagram Hikaye Kartı (9:16)</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO</span>' : ""}</div>
+          <p style="font-size:12px;color:#9d978f;line-height:1.45;">Profil fotoğrafın, seçtiğin tema renklerin ve ilk 3 film afişinle Instagram Hikayesi için hazır paylaşım görseli (PNG) oluşturur.</p>`;
+        const storyBtn = document.createElement("button");
+        storyBtn.type = "button";
+        storyBtn.className = "btn btn-sm btn-primary";
+        storyBtn.style.alignSelf = "flex-start";
+        storyBtn.textContent = isProUser ? "Hikaye Kartını İndir (PNG)" : "Hikaye Kartını İndir (PRO)";
+        storyBtn.onclick = () => {
+          if (!requireProFeature("Instagram Hikaye Kartı indirme")) return;
+          downloadStoryCardPng(storyBtn);
+        };
+        cStory.appendChild(storyBtn);
+        panel.appendChild(cStory);
 
         const proCard = document.createElement("div"); proCard.className = "ed-card";
         const viewsLine = isProUser
@@ -1318,10 +1567,11 @@
         alert("Lütfen en az 3 karakterli, geçerli bir kullanıcı adı seç (harf, rakam, - veya _).");
         return;
       }
-      if (!isProUser && isUsingProTheme()) {
+      const proViolations = !isProUser ? getProOnlyViolations() : [];
+      if (proViolations.length) {
         studioTab = "theme";
         renderStudioPanel();
-        alert("Seçtiğin tema, özel renk veya yazı tipi Pro planına özeldir. Bu görünümü yayınlamak için Pro'ya geçebilir ya da 'Monokrom' temasını ve 'Modern Sade' yazı tipini seçebilirsin.");
+        alert(`Şu özellikler Pro planına özeldir: ${proViolations.join(", ")}. Bunları yayınlamak için Pro'ya geçebilir veya ücretsiz seçeneklere (Monokrom tema, Modern Sade font, varsayılan başlıklar) dönebilirsin.`);
         return;
       }
 

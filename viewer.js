@@ -1,12 +1,32 @@
 window.FONT_PRESETS = {
+  modern: {
+    label: "Modern Sade",
+    display: "'Plus Jakarta Sans', -apple-system, sans-serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
   editorial: {
     label: "Editoryal Serif",
     display: "'Instrument Serif', Georgia, serif",
     body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
   },
-  modern: {
-    label: "Modern Sade",
-    display: "'Plus Jakarta Sans', -apple-system, sans-serif",
+  cinema: {
+    label: "Sinematik Zarif",
+    display: "'Cormorant Garamond', Georgia, serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  magazine: {
+    label: "Klasik Dergi",
+    display: "'Playfair Display', Georgia, serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  avant: {
+    label: "Avangart",
+    display: "'Syne', sans-serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  tech: {
+    label: "Net Geometrik",
+    display: "'Space Grotesk', sans-serif",
     body: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
   },
   indie: {
@@ -103,24 +123,40 @@ function attachScrollFade(el, mode = "y") {
   return update;
 }
 
-window.applyVitrinTheme = function (data) {
+window.applyVitrinTheme = function (data, allowProEffects = true) {
   const t = data?.theme || {};
   const root = document.documentElement.style;
   if (t.bg) root.setProperty("--bg", t.bg);
   if (t.surface) root.setProperty("--surface", t.surface);
   if (t.text) root.setProperty("--text", t.text);
   if (t.accent) root.setProperty("--accent", t.accent);
-  const font = window.FONT_PRESETS[t.fontPreset] || window.FONT_PRESETS.editorial;
+  const font = window.FONT_PRESETS[t.fontPreset] || window.FONT_PRESETS.modern;
   root.setProperty("--font-display", font.display);
   root.setProperty("--font-body", font.body);
   root.setProperty("--grain-opacity", t.grain === false ? "0" : "0.036");
+
+  let bgLayer = document.getElementById("bg-photo-layer");
+  const bgUrl = allowProEffects ? window.safeUrl(t.bgImageUrl, "") : "";
+  if (bgUrl) {
+    if (!bgLayer) {
+      bgLayer = document.createElement("div");
+      bgLayer.id = "bg-photo-layer";
+      bgLayer.className = "bg-photo-layer";
+      bgLayer.setAttribute("aria-hidden", "true");
+      document.body.prepend(bgLayer);
+    }
+    bgLayer.style.backgroundImage = `url("${bgUrl.replace(/"/g, '\\"')}")`;
+  } else if (bgLayer) {
+    bgLayer.remove();
+  }
 };
 
 window.renderShowcaseInto = function (rootEl, data, options = {}) {
   const isPro = !!options.isPro;
+  const allowProEffects = isPro || !!options.studioPreview;
   const state = options.state || { mobileTab: "ben" };
 
-  window.applyVitrinTheme(data);
+  window.applyVitrinTheme(data, allowProEffects);
   document.title = data.pageTitle || data.profile?.name || "Vitrin";
 
   rootEl.classList.toggle("is-first-boot", !window._showcaseBooted);
@@ -217,6 +253,38 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     mood.className = "mood-note";
     mood.textContent = profile.moodNote;
     infoMain.appendChild(mood);
+  }
+
+  const spot = profile.spotlight;
+  if (allowProEffects && spot && spot.enabled && spot.title) {
+    const sCard = document.createElement("div");
+    sCard.className = "spotlight-card";
+    const imgUrl = window.safeUrl(spot.imageUrl, "");
+    if (imgUrl) {
+      const sImg = document.createElement("img");
+      sImg.className = "spotlight-thumb";
+      sImg.referrerPolicy = "no-referrer";
+      sImg.src = imgUrl;
+      sImg.alt = spot.title;
+      sCard.appendChild(sImg);
+    }
+    const sBody = document.createElement("div");
+    sBody.className = "spotlight-body";
+    const sTag = document.createElement("span");
+    sTag.className = "spotlight-tag";
+    sTag.textContent = spot.tag || "Şu an öne çıkan";
+    const sTitle = document.createElement("span");
+    sTitle.className = "spotlight-title";
+    sTitle.textContent = spot.title;
+    sBody.append(sTag, sTitle);
+    if (spot.note) {
+      const sNote = document.createElement("span");
+      sNote.className = "spotlight-note";
+      sNote.textContent = spot.note;
+      sBody.appendChild(sNote);
+    }
+    sCard.appendChild(sBody);
+    infoMain.appendChild(sCard);
   }
 
   if (profile.tags && profile.tags.length > 0) {
