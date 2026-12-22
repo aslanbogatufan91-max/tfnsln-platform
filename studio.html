@@ -323,7 +323,7 @@
         <button id="btn-auth-close" type="button" class="btn btn-sm">Kapat</button>
       </div>
       <p class="modal-sub">
-        Kısa linkini (<code>tfnsln.vercel.app/kullanici</code>) almak ve ileride istediğin zaman güncellemek için giriş yap.
+        Kısa linkini (<code>/kullanici</code>) almak ve ileride istediğin zaman güncellemek için giriş yap.
       </p>
       <div class="ed-field">
         <label>E-posta</label>
@@ -632,7 +632,7 @@
         }
 
         // Bottom CTA pill
-        const linkText = claimedUsername ? getShortLink(claimedUsername) : "tfnsln.vercel.app";
+        const linkText = claimedUsername ? getShortLink(claimedUsername) : (window.TFNSLN_CONFIG?.PUBLIC_DOMAIN || window.location.host);
         ctx.fillStyle = accent;
         ctx.beginPath();
         ctx.roundRect(W / 2 - 280, 1520, 560, 88, 44);
@@ -1133,7 +1133,7 @@
         // Kısa Link (Kullanıcı Adı) Kartı
         const uCard = document.createElement("div");
         uCard.className = "ed-card";
-        uCard.innerHTML = `<div class="ed-head"><span class="ed-title">Kısa Linkin</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${window.TFNSLN_CONFIG.PUBLIC_DOMAIN}/...</span></div>`;
+        uCard.innerHTML = `<div class="ed-head"><span class="ed-title">Kısa Linkin</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${window.TFNSLN_CONFIG.PUBLIC_DOMAIN || window.location.host}/...</span></div>`;
         const uField = makeInput("Kullanıcı Adın (sadece harf, rakam, - ve _)", claimedUsername, (v) => {
           claimedUsername = v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
         }, "text", "kullanici_adi");

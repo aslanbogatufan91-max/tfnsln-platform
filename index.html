@@ -335,7 +335,7 @@
         </p>
 
         <form id="claim-form" class="claim-box">
-          <span class="claim-prefix" id="domain-prefix">tfnsln.tr/</span>
+          <span class="claim-prefix" id="domain-prefix">tfnsln/</span>
           <input
             id="claim-input"
             class="claim-input"
@@ -391,9 +391,7 @@
   <script src="/config.js"></script>
   <script>
     const domainPrefix = document.getElementById("domain-prefix");
-    if (window.TFNSLN_CONFIG?.PUBLIC_DOMAIN) {
-      domainPrefix.textContent = `${window.TFNSLN_CONFIG.PUBLIC_DOMAIN}/`;
-    }
+    domainPrefix.textContent = `${window.TFNSLN_CONFIG?.PUBLIC_DOMAIN || window.location.host}/`;
     document.getElementById("claim-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const raw = document.getElementById("claim-input").value
