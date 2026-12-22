@@ -1,10 +1,4 @@
 {
-  "cleanUrls": true,
-  "functions": {
-    "api/profile.js": {
-      "includeFiles": "{viewer.html,config.js}"
-    }
-  },
   "rewrites": [
     { "source": "/studio", "destination": "/studio.html" },
     { "source": "/viewer", "destination": "/viewer.html" },

@@ -36,8 +36,12 @@ async function loadViewerHtml(req) {
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   const proto = req.headers["x-forwarded-proto"] || "https";
   if (host) {
-    const resp = await fetch(`${proto}://${host}/viewer.html`);
-    if (resp.ok) return await resp.text();
+    for (const target of [`${proto}://${host}/viewer.html`, `${proto}://${host}/viewer`]) {
+      try {
+        const resp = await fetch(target, { redirect: "follow" });
+        if (resp.ok) return await resp.text();
+      } catch {}
+    }
   }
   return null;
 }
