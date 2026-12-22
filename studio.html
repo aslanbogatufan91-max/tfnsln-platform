@@ -1479,6 +1479,35 @@
         const cStory = document.createElement("div"); cStory.className = "ed-card";
         cStory.innerHTML = `<div class="ed-head"><span class="ed-title">Instagram Hikaye Kartı (9:16)</span>${!isProUser ? '<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#d97757;">PRO</span>' : ""}</div>
           <p style="font-size:12px;color:#9d978f;line-height:1.45;">Profil fotoğrafın, seçtiğin tema renklerin ve ilk 3 film afişinle Instagram Hikayesi için hazır paylaşım görseli (PNG) oluşturur.</p>`;
+
+        const st = PROFILE_DATA.theme || {};
+        const spData = PROFILE_DATA.profile || {};
+        const sMovies = (PROFILE_DATA.movies?.items || []).slice(0, 3);
+        const sWrap = document.createElement("div");
+        sWrap.style.cssText = "position:relative;width:154px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;border:1px solid rgba(237,232,224,0.16);margin:4px 0;background:" + (st.bg || "#121110") + ";";
+        const sInner = document.createElement("div");
+        sInner.style.cssText = `width:100%;height:100%;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:${st.surface || "#1A1816"};color:${st.text || "#EDE8E0"};${!isProUser ? "filter:blur(4px);transform:scale(1.03);user-select:none;" : ""}`;
+
+        const avUrl = window.safeUrl(spData.avatarUrl, "") || window.createFallbackImage(spData.name);
+        const postersHtml = sMovies.map((m) => `<img src="${window.safeUrl(m.posterUrl, "") || window.createFallbackImage(m.title)}" referrerpolicy="no-referrer" style="width:36px;height:54px;object-fit:cover;border-radius:4px;border:1px solid rgba(255,255,255,0.12);" />`).join("");
+        sInner.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;">
+            <img src="${avUrl}" referrerpolicy="no-referrer" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid ${st.accent || "#D97757"};" />
+            <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:${st.accent || "#D97757"};">${(spData.handle || "@vitrin").replace(/[<>&]/g, "")}</span>
+            <span style="font-family:'Instrument Serif',serif;font-size:15px;line-height:1;">${(spData.name || "Vitrin").slice(0, 16).replace(/[<>&]/g, "")}</span>
+          </div>
+          <div style="display:flex;gap:5px;justify-content:center;">${postersHtml}</div>
+          <div style="padding:4px 10px;border-radius:999px;background:${st.accent || "#D97757"};color:${st.bg || "#121110"};font-family:'JetBrains Mono',monospace;font-size:7.5px;font-weight:600;">${claimedUsername ? getShortLink(claimedUsername) : (window.TFNSLN_CONFIG?.PUBLIC_DOMAIN || window.location.host)}</div>
+        `;
+        sWrap.appendChild(sInner);
+        if (!isProUser) {
+          const lockOverlay = document.createElement("div");
+          lockOverlay.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(12,11,10,0.38);text-align:center;padding:8px;";
+          lockOverlay.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:#d97757;background:rgba(18,17,16,0.88);padding:4px 9px;border-radius:999px;border:1px solid rgba(217,119,87,0.45);">PRO ★</span><span style="font-size:10px;color:#ede8e0;text-shadow:0 1px 4px #000;">Önizleme bulanık</span>`;
+          sWrap.appendChild(lockOverlay);
+        }
+        cStory.appendChild(sWrap);
+
         const storyBtn = document.createElement("button");
         storyBtn.type = "button";
         storyBtn.className = "btn btn-sm btn-primary";
