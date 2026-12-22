@@ -353,7 +353,7 @@
     let currentUser = null;
     let sbClient = null;
 
-    const FREE_THEME = { bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757", fontPreset: "editorial" };
+    const FREE_THEME = { bg: "#0E0E0E", surface: "#171717", text: "#F2F2F2", accent: "#A3A3A3", fontPreset: "modern" };
     function isUsingProTheme() {
       const t = PROFILE_DATA.theme || {};
       return (
@@ -361,7 +361,7 @@
         (t.surface || "").toLowerCase() !== FREE_THEME.surface.toLowerCase() ||
         (t.text || "").toLowerCase() !== FREE_THEME.text.toLowerCase() ||
         (t.accent || "").toLowerCase() !== FREE_THEME.accent.toLowerCase() ||
-        (t.fontPreset || "editorial") !== FREE_THEME.fontPreset
+        (t.fontPreset || "modern") !== FREE_THEME.fontPreset
       );
     }
 
@@ -1194,8 +1194,8 @@
         c1.innerHTML = `<div class="ed-head"><span class="ed-title">Hazır Temalar</span></div>`;
         const presets = document.createElement("div"); presets.className = "theme-presets";
         [
-          { name: "Analog Koyu", bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757", free: true },
-          { name: "Monokrom", bg: "#0E0E0E", surface: "#171717", text: "#F2F2F2", accent: "#A3A3A3" },
+          { name: "Monokrom", bg: "#0E0E0E", surface: "#171717", text: "#F2F2F2", accent: "#A3A3A3", free: true },
+          { name: "Analog Koyu", bg: "#121110", surface: "#1A1816", text: "#EDE8E0", accent: "#D97757" },
           { name: "Sıcak Kağıt", bg: "#F4EFE6", surface: "#E8E0D1", text: "#1E1B18", accent: "#C85A32" },
           { name: "Gece Sineması", bg: "#0D1117", surface: "#161B22", text: "#E6EDF3", accent: "#7C9CBF" }
         ].forEach((p) => {
@@ -1214,7 +1214,7 @@
         if (!isProUser && isUsingProTheme()) {
           const prevNote = document.createElement("p");
           prevNote.style.cssText = "font-size:11.5px;color:#d97757;margin-top:6px;";
-          prevNote.textContent = "Pro görünüm önizleniyor — yayınlamak için Pro'ya geçebilir veya Analog Koyu temasını seçebilirsin.";
+          prevNote.textContent = "Pro görünüm önizleniyor — yayınlamak için Pro'ya geçebilir veya Monokrom temasını seçebilirsin.";
           c1.appendChild(prevNote);
         }
         panel.appendChild(c1);
@@ -1230,9 +1230,9 @@
         );
         const fGrid = document.createElement("div"); fGrid.className = "theme-presets";
         Object.entries(window.FONT_PRESETS).forEach(([k, f]) => {
-          const locked = k !== "editorial" && !isProUser;
+          const locked = k !== "modern" && !isProUser;
           const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm";
-          if ((PROFILE_DATA.theme.fontPreset || "editorial") === k) b.classList.add("btn-primary");
+          if ((PROFILE_DATA.theme.fontPreset || "modern") === k) b.classList.add("btn-primary");
           b.style.fontFamily = f.display;
           b.textContent = locked ? `${f.label} (PRO)` : f.label;
           b.onclick = () => {
@@ -1321,7 +1321,7 @@
       if (!isProUser && isUsingProTheme()) {
         studioTab = "theme";
         renderStudioPanel();
-        alert("Seçtiğin tema, özel renk veya yazı tipi Pro planına özeldir. Bu görünümü yayınlamak için Pro'ya geçebilir ya da 'Analog Koyu' temasını ve 'Editoryal' yazı tipini seçebilirsin.");
+        alert("Seçtiğin tema, özel renk veya yazı tipi Pro planına özeldir. Bu görünümü yayınlamak için Pro'ya geçebilir ya da 'Monokrom' temasını ve 'Modern Sade' yazı tipini seçebilirsin.");
         return;
       }
 

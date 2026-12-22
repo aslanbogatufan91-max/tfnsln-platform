@@ -32,12 +32,12 @@ window.RESERVED_USERNAMES = new Set([
 window.DEFAULT_PROFILE_DATA = {
   pageTitle: "Yeni Vitrin",
   theme: {
-    bg: "#121110",
-    surface: "#1A1816",
-    text: "#EDE8E0",
-    accent: "#D97757",
-    fontPreset: "editorial",
-    grain: true
+    bg: "#0E0E0E",
+    surface: "#171717",
+    text: "#F2F2F2",
+    accent: "#A3A3A3",
+    fontPreset: "modern",
+    grain: false
   },
   profile: {
     name: "Adın Soyadın",
