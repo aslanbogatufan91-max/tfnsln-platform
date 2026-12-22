@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/studio", "destination": "/studio.html" },
     { "source": "/viewer", "destination": "/viewer.html" },
-    { "source": "/:username((?!studio$|viewer$|index$|api$)[a-zA-Z0-9_-]{3,24})", "destination": "/api/profile?u=:username" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/:username((?!studio$|viewer$|admin$|index$|api$)[a-zA-Z0-9_-]{3,24})", "destination": "/api/profile?u=:username" }
   ]
 }

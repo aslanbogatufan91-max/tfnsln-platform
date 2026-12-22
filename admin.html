@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#121110" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Yönetici Paneli — tfnsln</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #121110;
+      color: #ede8e0;
+      font-family: "Inter", sans-serif;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(237,232,224,0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-family: "Instrument Serif", serif; font-size: 26px; font-weight: 400; }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #8c867e; }
+    .card {
+      background: #1a1816; border: 1px solid rgba(237,232,224,0.1);
+      border-radius: 12px; padding: 18px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px;
+      border: 1px solid rgba(237,232,224,0.14);
+      background: rgba(237,232,224,0.05); color: #ede8e0;
+      font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: 0.15s ease;
+    }
+    .btn:hover { background: rgba(237,232,224,0.1); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #d97757; border-color: #d97757; color: #121110; font-weight: 600; }
+    .btn-primary:hover { background: #e38566; }
+    .btn-danger { border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,0.12); }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid rgba(237,232,224,0.14);
+      background: #121110; color: #ede8e0;
+      font-family: "Inter", sans-serif; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #d97757; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { background: #1a1816; border: 1px solid rgba(237,232,224,0.09); border-radius: 10px; padding: 12px 14px; }
+    .stat-val { font-family: "Instrument Serif", serif; font-size: 28px; line-height: 1.1; margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar input { flex: 1; min-width: 180px; }
+    .filter-pills { display: flex; gap: 6px; }
+    .pill { padding: 7px 11px; border-radius: 999px; font-size: 12px; }
+    .pill.is-active { background: #ede8e0; color: #121110; border-color: #ede8e0; }
+    .user-list { display: flex; flex-direction: column; gap: 8px; }
+    .user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 10px;
+      background: #1a1816; border: 1px solid rgba(237,232,224,0.09);
+    }
+    .user-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .user-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-link { color: #ede8e0; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .user-link:hover { color: #d97757; }
+    .badge {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
+    }
+    .badge-pro { background: rgba(217,119,87,0.16); color: #d97757; border: 1px solid rgba(217,119,87,0.4); }
+    .badge-free { background: rgba(237,232,224,0.06); color: #8c867e; border: 1px solid rgba(237,232,224,0.12); }
+    .err { color: #fca5a5; font-size: 12.5px; margin-top: 8px; }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .user-row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">tfnsln</span>
+        <span class="mono">YÖNETİCİ PANELİ</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="/studio" class="btn">Stüdyo</a>
+        <button id="btn-logout" type="button" class="btn" style="display:none;">Çıkış</button>
+      </div>
+    </header>
+
+    <section id="login-card" class="card">
+      <h2 style="font-family:'Instrument Serif',serif;font-size:24px;font-weight:400;margin-bottom:6px;">Yönetici Girişi</h2>
+      <p style="font-size:13px;color:#9d978f;margin-bottom:14px;">
+        Pro onaylarını yönetmek için Vercel ortam değişkenlerinde belirlediğin <code>ADMIN_SECRET</code> şifresini gir.
+      </p>
+      <form id="login-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="secret-input" type="password" placeholder="Yönetici şifresi..." style="flex:1;min-width:200px;" required />
+        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+      </form>
+      <div id="login-err" class="err" style="display:none;"></div>
+    </section>
+
+    <main id="admin-app" style="display:none;flex-direction:column;gap:14px;">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="mono">TOPLAM VİTRİN</div>
+          <div id="stat-total" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="mono">PRO ÜYE</div>
+          <div id="stat-pro" class="stat-val" style="color:#d97757;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="mono">GÖRÜNTÜLENME</div>
+          <div id="stat-views" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search-input" type="search" placeholder="Kullanıcı adı ara (ör. faruk)..." />
+        <div class="filter-pills">
+          <button type="button" class="btn pill is-active" data-filter="all">Tümü</button>
+          <button type="button" class="btn pill" data-filter="pro">Pro</button>
+          <button type="button" class="btn pill" data-filter="free">Ücretsiz</button>
+        </div>
+        <button id="btn-refresh" type="button" class="btn">Yenile</button>
+      </div>
+
+      <div id="app-err" class="err" style="display:none;"></div>
+      <div id="user-list" class="user-list"></div>
+    </main>
+  </div>
+
+  <script>
+    const SECRET_KEY = "tfnsln_admin_secret_v1";
+    let adminSecret = sessionStorage.getItem(SECRET_KEY) || "";
+    let allProfiles = [];
+    let currentFilter = "all";
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      try {
+        return new Date(iso).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
+      } catch {
+        return "-";
+      }
+    }
+
+    async function fetchProfiles() {
+      const errBox = document.getElementById("app-err");
+      errBox.style.display = "none";
+      const res = await fetch("/api/admin", {
+        headers: { "x-admin-secret": adminSecret }
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        if (res.status === 401) {
+          sessionStorage.removeItem(SECRET_KEY);
+          adminSecret = "";
+          showLogin(json.error || "Geçersiz şifre.");
+          return false;
+        }
+        errBox.textContent = json.error || "Liste alınamadı.";
+        errBox.style.display = "block";
+        return false;
+      }
+      allProfiles = json.profiles || [];
+      renderProfiles();
+      return true;
+    }
+
+    function showLogin(msg) {
+      document.getElementById("login-card").style.display = "block";
+      document.getElementById("admin-app").style.display = "none";
+      document.getElementById("btn-logout").style.display = "none";
+      const err = document.getElementById("login-err");
+      if (msg) {
+        err.textContent = msg;
+        err.style.display = "block";
+      } else {
+        err.style.display = "none";
+      }
+    }
+
+    function showApp() {
+      document.getElementById("login-card").style.display = "none";
+      document.getElementById("admin-app").style.display = "flex";
+      document.getElementById("btn-logout").style.display = "inline-flex";
+    }
+
+    function renderProfiles() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = allProfiles.filter((p) => {
+        if (currentFilter === "pro" && !p.is_pro) return false;
+        if (currentFilter === "free" && p.is_pro) return false;
+        if (q && !(p.username || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("stat-total").textContent = allProfiles.length;
+      document.getElementById("stat-pro").textContent = allProfiles.filter((p) => p.is_pro).length;
+      document.getElementById("stat-views").textContent = allProfiles.reduce((s, p) => s + (p.views_count || 0), 0);
+
+      const list = document.getElementById("user-list");
+      list.innerHTML = "";
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card mono" style="text-align:center;">Eşleşen kullanıcı bulunamadı.</div>`;
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+
+        const meta = document.createElement("div");
+        meta.className = "user-meta";
+        const top = document.createElement("div");
+        top.className = "user-top";
+
+        const link = document.createElement("a");
+        link.className = "user-link";
+        link.href = `/${p.username}`;
+        link.target = "_blank";
+        link.textContent = `@${p.username} ↗`;
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${p.is_pro ? "badge-pro" : "badge-free"}`;
+        badge.textContent = p.is_pro ? "PRO ★" : "ÜCRETSİZ";
+
+        top.append(link, badge);
+
+        const sub = document.createElement("div");
+        sub.className = "mono";
+        sub.textContent = `${p.views_count || 0} görüntülenme · Güncelleme: ${formatDate(p.updated_at || p.created_at)}`;
+        meta.append(top, sub);
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = `btn ${p.is_pro ? "btn-danger" : "btn-primary"}`;
+        toggleBtn.textContent = p.is_pro ? "Pro Kaldır" : "Pro Yap ★";
+        toggleBtn.onclick = async () => {
+          toggleBtn.disabled = true;
+          toggleBtn.textContent = "Kaydediliyor...";
+          try {
+            const res = await fetch("/api/admin", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-secret": adminSecret
+              },
+              body: JSON.stringify({ id: p.id, is_pro: !p.is_pro })
+            });
+            const json = await res.json();
+            if (!res.ok) {
+              alert(json.error || "İşlem başarısız.");
+            } else if (json.profile) {
+              p.is_pro = json.profile.is_pro;
+            }
+          } finally {
+            renderProfiles();
+          }
+        };
+
+        row.append(meta, toggleBtn);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminSecret = document.getElementById("secret-input").value.trim();
+      if (!adminSecret) return;
+      const ok = await fetchProfiles();
+      if (ok) {
+        sessionStorage.setItem(SECRET_KEY, adminSecret);
+        showApp();
+      }
+    });
+
+    document.getElementById("btn-logout").onclick = () => {
+      sessionStorage.removeItem(SECRET_KEY);
+      adminSecret = "";
+      showLogin();
+    };
+
+    document.getElementById("btn-refresh").onclick = fetchProfiles;
+    document.getElementById("search-input").addEventListener("input", renderProfiles);
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.onclick = () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        renderProfiles();
+      };
+    });
+
+    if (adminSecret) {
+      fetchProfiles().then((ok) => {
+        if (ok) showApp();
+      });
+    }
+  </script>
+</body>
+</html>
