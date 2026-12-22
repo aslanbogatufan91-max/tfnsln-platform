@@ -323,7 +323,7 @@
         <button id="btn-auth-close" type="button" class="btn btn-sm">Kapat</button>
       </div>
       <p class="modal-sub">
-        Kısa linkini (`tfnsln.tr/kullanici`) almak ve ileride istediğin zaman güncellemek için giriş yap.
+        Kısa linkini (<code>tfnsln.vercel.app/kullanici</code>) almak ve ileride istediğin zaman güncellemek için giriş yap.
       </p>
       <div class="ed-field">
         <label>E-posta</label>
@@ -352,7 +352,7 @@
     let currentUser = null;
     let sbClient = null;
 
-    const FREE_LIMITS = { movies: 4, artists: 6, playlists: 2, links: 2 };
+    const FREE_LIMITS = { movies: 3, artists: 4, playlists: 1, links: 1, socials: 2 };
 
     function countBadgeText(count, limit) {
       return isProUser ? `${count} · Sınırsız` : `${count}/${limit}`;
@@ -1007,7 +1007,7 @@
         // Sosyal Medya
         const c3 = document.createElement("div");
         c3.className = "ed-card";
-        c3.innerHTML = `<div class="ed-head"><span class="ed-title">Sosyal Medya Çipleri</span></div>`;
+        c3.innerHTML = `<div class="ed-head"><span class="ed-title">Sosyal Medya Çipleri</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8c867e;">${countBadgeText((profile.socials || []).length, FREE_LIMITS.socials)}</span></div>`;
         const qaS = document.createElement("div");
         qaS.className = "ed-quick-add";
         const qsN = document.createElement("input"); qsN.placeholder = "Platform (Instagram)";
@@ -1015,6 +1015,7 @@
         const qsB = document.createElement("button"); qsB.type = "button"; qsB.className = "btn btn-sm btn-primary"; qsB.textContent = "+ Ekle";
         qsB.onclick = () => {
           if (!qsN.value.trim()) return;
+          if (!checkProLimit("socials", profile.socials, "sosyal medya bağlantısı")) return;
           profile.socials.push({ label: qsN.value.trim(), url: qsU.value.trim() || "https://" });
           renderStudioPanel(); updateLivePreview(true);
         };
@@ -1227,7 +1228,7 @@
         proCard.innerHTML = `<div class="ed-head"><span class="ed-title">Plan Durumu</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isProUser ? "#22c55e" : "#8c867e"};">${isProUser ? "PRO AKTİF ★" : "ÜCRETSİZ"}</span></div>
           <p style="font-size:12.5px;color:#b5afa6;line-height:1.5;">${isProUser
             ? "Pro aktif: Sınırsız film, sanatçı, çalma listesi ve link; tüm temalar & fontlar açık; tfnsln imzası gizlendi."
-            : "Ücretsiz planda en fazla 4 film, 6 sanatçı, 2 çalma listesi ve 2 link eklenebilir. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile sınırsız içerik, tüm temalar & fontlar, özel PRO rozeti ve imzasız vitrin açılır."}</p>`;
+            : "Ücretsiz planda en fazla 3 film, 4 sanatçı, 1 çalma listesi, 1 özel link ve 2 sosyal medya bağlantısı eklenebilir. Tek seferlik " + window.TFNSLN_CONFIG.PRO_PRICE_LABEL + " ile sınırsız içerik, tüm temalar & fontlar, özel PRO rozeti ve imzasız vitrin açılır."}</p>`;
         if (isProUser) {
           const badgeRow = document.createElement("div");
           badgeRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#d6d0c7;";
