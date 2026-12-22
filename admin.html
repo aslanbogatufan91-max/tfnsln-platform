@@ -241,6 +241,9 @@
         sub.textContent = `${p.views_count || 0} görüntülenme · Güncelleme: ${formatDate(p.updated_at || p.created_at)}`;
         meta.append(top, sub);
 
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;";
+
         const toggleBtn = document.createElement("button");
         toggleBtn.type = "button";
         toggleBtn.className = `btn ${p.is_pro ? "btn-danger" : "btn-primary"}`;
@@ -268,7 +271,36 @@
           }
         };
 
-        row.append(meta, toggleBtn);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Sil";
+        delBtn.onclick = async () => {
+          if (!confirm(`@${p.username} hesabını ve vitrinini kalıcı olarak silmek istediğine emin misin?`)) return;
+          delBtn.disabled = true;
+          delBtn.textContent = "Siliniyor...";
+          try {
+            const res = await fetch("/api/admin", {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-secret": adminSecret
+              },
+              body: JSON.stringify({ id: p.id })
+            });
+            const json = await res.json();
+            if (!res.ok) {
+              alert(json.error || "Silme işlemi başarısız.");
+            } else {
+              allProfiles = allProfiles.filter((x) => x.id !== p.id);
+            }
+          } finally {
+            renderProfiles();
+          }
+        };
+
+        actions.append(toggleBtn, delBtn);
+        row.append(meta, actions);
         list.appendChild(row);
       });
     }

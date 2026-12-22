@@ -89,6 +89,34 @@ module.exports = async (req, res) => {
       return res.status(200).json({ profile: Array.isArray(data) ? data[0] : data });
     }
 
+    if (req.method === "DELETE") {
+      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const id = String(body.id || req.query?.id || "").trim();
+      if (!id) {
+        return res.status(400).json({ error: "Kullanıcı ID gerekli." });
+      }
+
+      const authResp = await fetch(
+        `${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+          headers: buildSupabaseHeaders(serviceKey)
+        }
+      );
+
+      if (!authResp.ok && authResp.status !== 404) {
+        const authErr = await authResp.json().catch(() => ({}));
+        return res.status(authResp.status).json({ error: authErr?.msg || authErr?.message || "Kullanıcı silinemedi." });
+      }
+
+      await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: buildSupabaseHeaders(serviceKey)
+      });
+
+      return res.status(200).json({ deleted: true, id });
+    }
+
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
     return res.status(500).json({ error: err?.message || "Sunucu hatası." });
