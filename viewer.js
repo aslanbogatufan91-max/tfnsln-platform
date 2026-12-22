@@ -459,7 +459,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     h2.textContent = music.title || "Dinlediklerim";
     const sub = document.createElement("span");
     sub.className = "panel-sub";
-    sub.textContent = music.subtitle || "tıkla → dinle";
+    sub.textContent = (!music.subtitle || music.subtitle === "tıkla → YT Music") ? "tıkla → dinle" : music.subtitle;
     head.append(h2, sub);
     muPanel.appendChild(head);
 
@@ -491,7 +491,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
       if (pl.meta) {
         const meta = document.createElement("span");
         meta.className = "playlist-meta";
-        meta.textContent = pl.meta;
+        meta.textContent = pl.meta === "YouTube Music · Çalma Listesi" ? "Çalma Listesi" : pl.meta;
         info.appendChild(meta);
       }
 
@@ -518,7 +518,7 @@ window.renderShowcaseInto = function (rootEl, data, options = {}) {
     h2.textContent = artists.title || "Sanatçılar & Şarkılar";
     const sub = document.createElement("span");
     sub.className = "panel-sub";
-    sub.textContent = artists.subtitle || "tıkla → dinle";
+    sub.textContent = (!artists.subtitle || artists.subtitle === "tıkla → YT Music") ? "tıkla → dinle" : artists.subtitle;
     head.append(h2, sub);
 
     const grid = document.createElement("div");
